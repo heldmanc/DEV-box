@@ -1,0 +1,11 @@
+{
+  "name": "dev-box",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Zentrale Entwicklerstandards, Vorlagen und Skills für alle Apps",
+  "scripts": {
+    "test": "node --test tests/*.test.js template/tests/unit/*.test.js",
+    "hooks": "git config core.hooksPath .githooks"
+  }
+}
