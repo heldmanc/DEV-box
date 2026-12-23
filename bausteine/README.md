@@ -11,6 +11,7 @@ Fertige Funktionen für alle Apps. **Hier ändern**, dann in die Apps kopieren. 
 | `verlauf/` | Eintrag und Geschichte getrennt: Änderungen nur mit Grund, alte Fassungen zurückholen, kurze Notizen, Querverweise mit Begründung, Entscheidungen ersetzen | Reine Funktionen aus `verlauf.mjs` für Browser und Server: `neu`, `merke`, `aendere`, `zurueck`, `verbinde`, `ersetze`, `daten`, `fassungen` |
 | `wiederholen/` | Verteilte Abfrage in Sitzungen von 15 Minuten, Verständnisstufe, Vergleich von Selbsteinschätzung und Wissen | `createWiederholen()` aus `wiederholen.mjs` → `sitzung`, `bewerte`, dazu `stufe`, `einschaetzung`, `frageNach` (Art der Abfrage), `imThema` und `ZIELE` (Vorsatz je Thema). Abstände von ts-fsrs 5.4.2 (MIT, in `vendor/`). Die Schwelle von sieben Tagen für „sitzt“ ist unsere Festlegung |
 | `ueberblick/` | Gestufte Trefferliste (4, dann 6, dann alles) mit Filter und festen Plätzen für Neues und wenig Zitiertes | `ueberblick(funde, { stufe, filter })` und `verbreitung(zitationen)` aus `ueberblick.mjs`. Zitationen immer über alle Ausgaben sammeln |
+| `verbindungen/` | Querverweise über Stichwörter in ihrem Warum finden, auch über Themen hinweg | `sucheVerbindungen(karten, frage, { art, sichtbar })` aus `verbindungen.mjs`, passt zu `verlauf/`. `sichtbar` hält private Karten heraus |
 
 ## Dienste des Heimservers (gleiche Adresse, gekoppeltes Gerät)
 
