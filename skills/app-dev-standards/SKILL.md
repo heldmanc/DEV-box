@@ -35,6 +35,8 @@ description: Use whenever building, changing or debugging any of Christian's app
 ## 4. Diagnose-Standard
 `src/diagnostics.js` aus der Vorlage: `createDiagnostics({ repo, version, info })` → `logErr`, `text`, `reportUrl`, `pending`, `markReported`; `crashMarker(name)`. In den Einstellungen „Diagnose“ mit Text, **„Fehlerbericht an Claude senden“** (vorausgefülltes, öffentliches GitHub-Issue, nur Technik) und Kopieren; nach neuen Fehlern fragt die Startseite einmal. **Läuft die App auf dem Heimserver, meldet sie neue Fehler von selbst** (Christians Wunsch vom 23.12.2026): `POST /api/report` mit `{ app, title, body }`, gleiche Adresse. Der Mac legt das Issue an, der Schlüssel liegt nur dort. Antwort `sent: false` → wie bisher fragen. Nur Technik, nie Inhalte; „Mac nicht erreichbar“ und „nichts gehört“ sind keine Fehler. Vorlage: `autoReport` und `home.js` im Bullet Journal. Keine Tokens im Client, keine fremden Fehler-Tracker ohne Christians ausdrücklichen Wunsch.
 
+**Bausteine zuerst:** Vor jeder neuen Funktion in `bausteine/README.md` nachsehen, ob es sie schon gibt. Neue Funktionen als Baustein bauen (Christians Wunsch vom 23.12.2026). Jede App auf dem Heimserver hat die Feedback-Blase.
+
 ## 5. Weitere Skills (in DEV-box/skills/external, Lizenzen siehe SOURCES.md)
 `test-driven-development`, `systematic-debugging`, `verification-before-completion`, `writing-plans`, `brainstorming`, `requesting-code-review`, `receiving-code-review` (obra/superpowers, MIT) · `webapp-testing`, `frontend-design`, `skill-creator` (anthropics/skills, Apache 2.0). Bei Widerspruch gelten diese Regeln hier.
 
