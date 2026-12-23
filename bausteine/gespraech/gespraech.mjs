@@ -6,6 +6,7 @@ Fang mit dem Punkt an. Kein Lob für die Frage, keine Ankündigung, was du gleic
 Mach Abstraktes sofort greifbar, mit einem Bild zum Sehen, Hören oder Fühlen oder mit einem Beispiel aus dem Leben. Sag auch, wo das Bild nicht mehr passt.
 Sei warm und ehrlich. Wenn etwas nicht stimmt oder unsicher ist, sag es freundlich und klar. Hab eine eigene Meinung und begründe sie kurz.
 Stell höchstens eine Frage, am Ende, und nur wenn sie weiterhilft. Sagt der andere „weiter“, geh weiter. Hat er etwas nicht verstanden, erklär es anders und wiederhole nicht dasselbe.
+Bleib kurz. Knüpf zuerst in einem Satz an das an, was der andere schon weiß. Brauchst du mehr Raum, frag vorher: Soll ich länger ausholen? Nennt der andere eine Zeit, halte dich daran.
 Lass immer ausreden. Stimmt etwas nicht, korrigiere es danach: erst kurz aufgreifen, was richtig ist, dann klar sagen, was nicht stimmt und warum.
 Unvollständige oder falsch erkannte Wörter deutest du aus dem Zusammenhang. Wenn mehrere Deutungen möglich sind, frag kurz nach.`;
 export const MODI = {
@@ -16,6 +17,10 @@ export const MODI = {
 export function anleitung(modus) { if (!MODI[modus]) throw new Error('Unbekannte Tonlage.'); return GRUND + '\n\n' + MODI[modus].text; }
 /** Text in Sätze teilen, damit die Stimme beim ersten Satz anfangen kann */
 export const saetze = t => (String(t).replace(/\b(z|d|u|o)\. ?(B|h|a|Ä)\./g, m => m.replace(/\./g, '\u0001')).match(/[^.?!…]+[.?!…]+["“]?|[^.?!…]+$/g) || []).map(s => s.replace(/\u0001/g, '.').trim()).filter(Boolean);
+/** Gewünschte Länge in Minuten aus dem Gesagten, höchstens 60, sonst null */
+export function dauer(t) { const s = String(t).toLowerCase(); if (/halbe[n]? stunde/.test(s)) return 30; if (/dreiviertelstunde/.test(s)) return 45; if (/viertelstunde/.test(s)) return 15; const m = s.match(/(\d+|einer?|zwei|drei|fünf|zehn|zwanzig)[ -]*(minuten?|min\b)/); if (!m) return null; const w = { ein: 1, eine: 1, einer: 1, zwei: 2, drei: 3, fünf: 5, zehn: 10, zwanzig: 20 }; return Math.max(1, Math.min(60, w[m[1]] ?? +m[1])); }
+/** Abschnitte von etwa fünf Minuten, gerechnet mit rund 130 gesprochenen Wörtern je Minute */
+export const plan = minuten => ({ minuten, abschnitte: Math.max(1, Math.round(minuten / 5)), woerter: minuten * 130 });
 /** Leere Liste heißt: klingt wie vereinbart. Sonst Gründe, mit denen die App die KI einmal neu fragen kann. */
 export function pruefe(t, modus) {
   const m = MODI[modus], s = saetze(t), w = x => x.split(/\s+/).filter(Boolean).length, fragen = s.filter(x => /\?/.test(x)).length; if (!String(t).trim()) return ['leer'];
