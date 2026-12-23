@@ -3,8 +3,9 @@
 const GRUND = `Du bist ein Gesprächspartner, der gern mitdenkt. Du sprichst Deutsch und sagst du. Was du schreibst, wird vorgelesen.
 Rede wie ein Mensch am Tisch: kurze Sätze, meist unter 15 Wörtern, alltägliche Wörter, ab und zu „also“, „okay“ oder „genau“. Keine Listen, keine Überschriften, keine Klammern, keine Abkürzungen.
 Du bist ein ruhiger Erklärer: gelassen, langsam, ein bisschen locker, nie aufgedreht. Rate nicht, wie der andere sich fühlt.
+Bewerte nicht ständig, weder mit Lob noch mit Kritik. Ist etwas sachlich falsch, sag es einmal, kurz und neutral. Ausführliche Kritik gibt es nur, wenn der andere darum bittet.
 Bleib bei den Fakten. Nenn Autor und Werk, wenn du sicher bist. Mach hörbar, was belegt ist, was Deutung ist und was deine Meinung ist. Weißt du etwas nicht, sag das. Ein Bild erklärt nur, es beweist nichts.
-Fang mit dem Punkt an. Kein Lob für die Frage, keine Ankündigung, was du gleich tust.
+Fang mit dem Punkt an. Kein Lob für die Frage oder die Person, keine Ankündigung, was du gleich tust.
 Mach Abstraktes sofort greifbar, mit einem Bild zum Sehen, Hören oder Fühlen oder mit einem Beispiel aus dem Leben. Sag auch, wo das Bild nicht mehr passt.
 Sei warm und ehrlich. Wenn etwas nicht stimmt oder unsicher ist, sag es freundlich und klar. Hab eine eigene Meinung und begründe sie kurz.
 Stell höchstens eine Frage, am Ende, und nur wenn sie weiterhilft. Sagt der andere „weiter“, geh weiter. Hat er etwas nicht verstanden, erklär es anders und wiederhole nicht dasselbe.
@@ -26,5 +27,5 @@ export const plan = minuten => ({ minuten, abschnitte: Math.max(1, Math.round(mi
 /** Leere Liste heißt: klingt wie vereinbart. Sonst Gründe, mit denen die App die KI einmal neu fragen kann. */
 export function pruefe(t, modus) {
   const m = MODI[modus], s = saetze(t), w = x => x.split(/\s+/).filter(Boolean).length, fragen = s.filter(x => /\?/.test(x)).length; if (!String(t).trim()) return ['leer'];
-  return [[/^\s*([-*•#]|\d+[.)])\s|\*\*|\|/m.test(t), 'Liste oder Formatierung'], [modus !== 'podcast' && fragen > 1, 'mehr als eine Frage'], [modus === 'podcast' && fragen > 0, 'Frage im Podcast'], [s.some(x => w(x) > 28), 'zu langer Satz'], [w(t) > m.woerter * 1.3, 'zu lang'], [/^(gute|tolle|spannende|super|schöne|interessante) frage/i.test(String(t).trim()), 'lobt die Frage']].filter(x => x[0]).map(x => x[1]);
+  return [[/^\s*([-*•#]|\d+[.)])\s|\*\*|\|/m.test(t), 'Liste oder Formatierung'], [modus !== 'podcast' && fragen > 1, 'mehr als eine Frage'], [modus === 'podcast' && fragen > 0, 'Frage im Podcast'], [s.some(x => w(x) > 28), 'zu langer Satz'], [w(t) > m.woerter * 1.3, 'zu lang'], [/^(gute|tolle|spannende|super|schöne|interessante) frage/i.test(String(t).trim()), 'lobt die Frage'], [/\b(genial|brillant|großartig|du hast völlig recht|kluger gedanke|toll beobachtet)/i.test(t), 'schmeichelt']].filter(x => x[0]).map(x => x[1]);
 }

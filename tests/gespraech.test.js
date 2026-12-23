@@ -15,3 +15,4 @@ test('Der Mensch bestimmt die Zeit', () => {
   assert.deepEqual(plan(25), { minuten: 25, abschnitte: 5, woerter: 2875 }); assert.deepEqual(plan(3), { minuten: 3, abschnitte: 1, woerter: 345 }); for (const a of [anleitung('plaudern')]) assert.match(a, /Soll ich länger ausholen/);
 });
 test('Immer ruhig, langsam und bei den Fakten', () => { for (const m of Object.keys(MODI)) { assert.ok(MODI[m].tempo < 1); assert.match(anleitung(m), /ruhiger Erklärer/); assert.match(anleitung(m), /was belegt ist, was Deutung ist/); assert.match(anleitung(m), /Rate nicht, wie der andere sich fühlt/); } });
+test('Kein Dauerlob, keine Dauerkritik, Fehler werden trotzdem benannt', () => { assert.ok(pruefe('Das ist genial von dir. Liebe ist ein Code.', 'plaudern').includes('schmeichelt')); assert.match(anleitung('plaudern'), /weder mit Lob noch mit Kritik/); assert.match(anleitung('plaudern'), /sachlich falsch, sag es einmal/); });
