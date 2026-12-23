@@ -9,6 +9,8 @@ Fertige Funktionen für alle Apps. **Hier ändern**, dann in die Apps kopieren. 
 | `updates/` | Sofort veröffentlichen: grüne Tests auf `main` → Release → der Mac installiert es selbst | Regeln und Aufbau: `updates/README.md` |
 | `startseite/` | App-Liste des Heimservers mit Suche, Sortieren, Filtern und „Auf den Home-Bildschirm“; neue Apps erscheinen von selbst | `startseite/README.md` |
 | `anmeldung/` | Eigene Geräte über Tailscale erkennen, ohne Code | `startseite/README.md` |
+| `uebung/` | Übe-Journal: Fragen nach dem Üben, kalter Test nach 1, 3, 7 und 21 Tagen, Plan für heute, Wochenrückblick | `naechsteFrage`, `stand`, `plan`, `woche` aus `uebung.mjs`. Zuerst für „Gitarre üben“ im Zettelkasten |
+| `sicherheit/` | Findet Schlüssel und echte Daten im Repo | `node geheimnisse.mjs` in Actions, vor jedem Release |
 | `heimserver/` | Brücke für Apps mit eigenem Server zu den Diensten des Heimservers | `createHeimserver({ app })` aus `heimserver.mjs` → `listen`, `feedback`, `report` |
 
 ## Dienste des Heimservers (gleiche Adresse, gekoppeltes Gerät)
