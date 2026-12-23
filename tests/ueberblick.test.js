@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ueberblick, verbreitung } from '../bausteine/ueberblick/ueberblick.mjs';
+import { einfluss, sollFragen, ueberblick, verbreitung } from '../bausteine/ueberblick/ueberblick.mjs';
 const f = (id, passung, verbreitung, bekannt) => ({ id, passung, verbreitung, bekannt }), viele = Array.from({ length: 20 }, (_, i) => f('f' + i, 5 - i / 5, 3, true));
 const ids = r => r.eintraege.map(e => e.id);
 
@@ -20,3 +20,17 @@ test('Verbreitung zählt alle Ausgaben zusammen, zu wenig Daten heißt unbekannt
   assert.equal(verbreitung([2, 1, 0, 0]), null); assert.equal(verbreitung([2, 1, 0, 0, 208]), 3); assert.equal(verbreitung([]), null); assert.equal(verbreitung([12]), 1); assert.equal(verbreitung([50000]), 5);
   const r = ueberblick([f('klassiker', 5, verbreitung([2, 1]), true), f('anderes', 4.5, 4, true)]); assert.equal(r.eintraege[0].id, 'klassiker');
 });
+const u = (id, gut, neu, verbreitung, thema = 'T') => ({ id, gut, neu, verbreitung, thema });
+test('Das eigene Urteil zählt ab dem ersten Mal, wächst mit der Zahl und bleibt gedeckelt', () => {
+  assert.equal(einfluss([]), 0); const eins = einfluss([u('a', true)]); assert.ok(eins > 0 && eins < 0.05); assert.ok(einfluss(Array(40).fill(u('a', true))) > eins); assert.equal(einfluss(Array(5000).fill(u('a', true))), 0.3);
+});
+test('Ein einzelnes Urteil kippt nichts, viele verschieben die Reihenfolge', () => {
+  const l = [f('x', 4.4, 3, true), f('y', 4, 3, false)], o = n => ids(ueberblick(l, { urteile: Array.from({ length: n }, (_, i) => u('z' + i, true, true, 3)).concat(Array.from({ length: n }, (_, i) => u('w' + i, false, false, 3))) }));
+  assert.deepEqual(o(1), ['x', 'y']); assert.deepEqual(o(60), ['y', 'x']);
+});
+test('„Passt nicht“ gilt für diesen Treffer nur in diesem Thema', () => {
+  const l = [f('x', 4.1, 3, true), f('y', 4, 3, true)], v = Array(30).fill(u('x', false, false, 3, 'Liebe')).concat(Array(30).fill(u('q', true, false, 3, 'Liebe'))); assert.deepEqual(ids(ueberblick(l, { urteile: v, thema: 'Liebe' })), ['y', 'x']); assert.deepEqual(ids(ueberblick(l, { urteile: v, thema: 'Geld' })), ['x', 'y']);
+});
+test('Auch wer nur Bekanntes mag, sieht weiter etwas Neues', () => { const v = Array(300).fill(u('b', true, false, 5)).concat(Array(300).fill(u('n', false, true, 2))); assert.ok(ueberblick([...viele, f('neu', 3, 3, false)], { urteile: v }).eintraege.some(e => !e.bekannt)); });
+test('Regler verschieben in ihre Richtung und haben Grenzen', () => { const l = [f('klassiker', 4, 5, true), f('neu', 4, 3, false)]; assert.equal(ids(ueberblick(l))[0], 'klassiker'); assert.equal(ids(ueberblick(l, { regler: 2 }))[0], 'neu'); assert.deepEqual(ids(ueberblick(l, { regler: 99 })), ids(ueberblick(l, { regler: 3 }))); });
+test('Wann der Agent nach der Auswahl fragt: anfangs immer, später seltener, nie nach eigenem Urteil', () => { assert.deepEqual([0, 4, 5, 6, 8].map(n => sollFragen(n, false)), [true, true, true, false, true]); assert.equal(sollFragen(0, true), false); });
