@@ -5,7 +5,7 @@ Jedes neue Projekt holt sich zuerst hier die Werkzeuge, Regeln und Skills. Beste
 ## Für ein neues Projekt
 1. Diese Datei und `skills/app-dev-standards/SKILL.md` lesen.
 2. `node scripts/bootstrap.mjs <app-ordner> --repo heldmanc/<REPO> --name "<App-Name>"`
-3. App in `APPS.md` eintragen (wird von der täglichen Diagnose-Prüfung genutzt).
+3. App in `APPS.md` eintragen (wird von der stündlichen Diagnose-Prüfung genutzt).
 4. In der App gelten dann deren `CLAUDE.md` (aus `template/`) und die Skills unter `.claude/skills/`.
 
 ## Inhalt
