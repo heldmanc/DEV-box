@@ -7,7 +7,7 @@ Fertige Funktionen für alle Apps. **Hier ändern**, dann in die Apps kopieren. 
 | `push/` | Benachrichtigungen aufs Handy, auch bei geschlossener App | Server: `createPush({ dir })` aus `push-server.mjs`, Wege `GET/POST/DELETE /api/push`, `POST /api/push/test`. Oberfläche: `push-client.js` → `AppPush()`. Service Worker: `importScripts('push-sw.js')`. Beispiel: Haushalt 2.4 |
 | `feedback/` | Blase unten rechts: Idee oder Problem per Sprache oder Text melden, technische Protokolle gehen mit | `feedback-client.js` → `AppFeedback({ app, logs, person, view, bottom })`, danach `.show(true)`. Nie Nutzerinhalte in `logs` |
 | `heimserver/` | Brücke für Apps mit eigenem Server zu den Diensten des Heimservers | `createHeimserver({ app })` aus `heimserver.mjs` → `listen`, `feedback`, `report` |
-| `wissen/` | Holt mit Claude ein dichtes Paket aus Karten und Kapiteln, nur nach einem Okay je Anfrage, nur für freigegebene Themen, mit Monatslimit | Server: `createWissen({ dir, keyFile })` aus `wissen.mjs` → `vorschlagen` (schickt nichts), `freigeben` (nur nach einem Ja des Menschen), `ablehnen`, `paket`, `kosten`. Karten sind Entwürfe und nicht nachgeschlagen |
+| `wissen/` | Holt mit Claude ein dichtes Paket aus Karten und Kapiteln, nur nach einem Okay je Anfrage, nur für freigegebene Themen, mit Monatslimit | Server: `createWissen({ dir, keyFile })` aus `wissen.mjs` → `vorschlagen` (schickt nichts), `freigeben` (nur nach einem Ja des Menschen), `ablehnen`, `paket`, `kosten`. Karten sind Entwürfe; `herkunft` nennt Datum, Frage, gesendeten Text, Modell und den Stand „zusammengefasst“ |
 
 ## Dienste des Heimservers (gleiche Adresse, gekoppeltes Gerät)
 

@@ -50,9 +50,10 @@ test('Gesperrte Themen und gemischte Karten verlassen den Mac nie', () => {
   assert.match(v.gesendet, /Autopoiesis/); assert.doesNotMatch(v.gesendet, /Streit|Ohne Thema/);
 });
 test('Aus der Antwort werden Entwürfe mit geprüften Verknüpfungen und Kapiteln', async () => {
-  const { w } = setup(), p = await w.freigeben(w.vorschlagen(ask).id), [a, b] = p.karten;
+  const { w } = setup({ now: () => Date.UTC(2026, 11, 23, 16, 10) }), v = w.vorschlagen(ask), p = await w.freigeben(v.id), [a, b] = p.karten;
   assert.equal(p.karten.length, 2); assert.deepEqual(a.links, [b.id]); assert.deepEqual(a.tags, ['Systemtheorie']);
-  assert.match(a.id, /^[a-zA-Z0-9][\w-]{0,59}$/); assert.match(a.source, /nicht nachgeschlagen/); assert.deepEqual(p.kapitel, [{ titel: 'Einstieg', karten: [b.id, a.id] }]);
+  assert.match(a.id, /^[a-zA-Z0-9][\w-]{0,59}$/); assert.match(a.source, /nicht nachgeschlagen/);
+  assert.deepEqual(a.herkunft, { art: 'claude', stand: 'zusammengefasst', datum: '2026-12-23T16:10:00.000Z', frage: ask.frage, anfrage: v.gesendet, modell: 'claude-opus-5-6', paket: p.id, werk: 'Liebe als Passion' }); assert.deepEqual(p.kapitel, [{ titel: 'Einstieg', karten: [b.id, a.id] }]);
   assert.equal(b.title, 'Doppelte Kontingenz');
 });
 test('Ein bezahltes Paket übersteht einen Neustart, Dateien sind geschützt', async () => {

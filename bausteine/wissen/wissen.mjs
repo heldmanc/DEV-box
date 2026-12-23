@@ -47,13 +47,16 @@ export function createWissen({ dir, keyFile, model = 'claude-opus-5-6', preis = 
   const verbraucht = () => (read(costFile) || {})[monat()] || 0;
   const buchen = n => write(costFile, { ...read(costFile), [monat()]: verbraucht() + n });
 
-  function karten(raw, themen, id) {
+  function karten(raw, v, id) {
+    const { themen } = v, datum = new Date(now()).toISOString();
     const erlaubt = new Set(themen), nr = new Map(raw.karten.map((k, i) => [k.nr, `w-${id.slice(0, 8)}-${i + 1}`]));
     const ids = (list, self) => [...new Set(list.map(n => nr.get(n)).filter(x => x && x !== self))];
     return {
       karten: raw.karten.map((k, i) => {
         const kid = `w-${id.slice(0, 8)}-${i + 1}`, tags = k.themen.filter(t => erlaubt.has(t)), q = line(k.quelle, 200);
-        return { id: kid, title: line(k.titel, 120), body: k.aussage.trim() + (k.beispiel.trim() ? `\n\nBeispiel: ${k.beispiel.trim()}` : ''), tags: tags.length ? tags : themen, links: ids(k.links, kid), source: `${q ? q + ' · ' : ''}aus Claudes Wissen, nicht nachgeschlagen`, fragen: k.fragen.map(f => line(f, 300)) };
+        return { id: kid, title: line(k.titel, 120), body: k.aussage.trim() + (k.beispiel.trim() ? `\n\nBeispiel: ${k.beispiel.trim()}` : ''), tags: tags.length ? tags : themen, links: ids(k.links, kid), source: `${q ? q + ' · ' : ''}aus Claudes Wissen, nicht nachgeschlagen`, fragen: k.fragen.map(f => line(f, 300)),
+          // Woher die Karte kommt: damit man später nachsehen und sie an einem Werk belegen kann
+          herkunft: { art: 'claude', stand: 'zusammengefasst', datum, frage: v.frage, anfrage: v.gesendet, modell: model, paket: id, werk: q } };
       }),
       kapitel: raw.kapitel.map(k => ({ titel: line(k.titel, 120), karten: ids(k.karten) }))
     };
@@ -72,7 +75,7 @@ export function createWissen({ dir, keyFile, model = 'claude-opus-5-6', preis = 
       // Obergrenze: höchstens ein Token je Byte, dazu Reserve für das Antwortformat
       const hoechstens = usd(Buffer.byteLength(SYSTEM + gesendet + JSON.stringify(SCHEMA)) + 2000, u.maxTokens), id = randomUUID();
       for (const [k, v] of offen) if (v.bis < now()) offen.delete(k);
-      offen.set(id, { gesendet, hoechstens, themen: namen, maxTokens: u.maxTokens, bis: now() + 30 * 60e3 });
+      offen.set(id, { frage: f, gesendet, hoechstens, themen: namen, maxTokens: u.maxTokens, bis: now() + 30 * 60e3 });
       return { id, gesendet, hoechstens, karten: u.karten, uebrig: Math.max(0, limit - verbraucht() - reserviert) };
     },
     ablehnen: id => { offen.delete(id); },
@@ -95,7 +98,7 @@ export function createWissen({ dir, keyFile, model = 'claude-opus-5-6', preis = 
         if (a.stop) kosten = usd(a.input, a.output);
         if (a.stop === 'refusal') throw fail(422, 'Claude hat diese Anfrage abgelehnt.');
         if (a.stop !== 'end_turn') throw fail(502, 'Die Antwort von Claude ist unvollständig.');
-        let p; try { p = karten(JSON.parse(a.text), v.themen, id); } catch { throw fail(502, 'Die Antwort von Claude ist nicht lesbar.'); }
+        let p; try { p = karten(JSON.parse(a.text), v, id); } catch { throw fail(502, 'Die Antwort von Claude ist nicht lesbar.'); }
         const paket = { id, ...p, kosten }; write(join(dir, `paket-${id}.json`), paket);
         return paket;
       } finally { reserviert -= v.hoechstens; if (kosten) buchen(kosten); }
