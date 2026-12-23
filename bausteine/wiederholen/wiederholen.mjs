@@ -14,7 +14,7 @@ export function stufe(l) {
 export function einschaetzung(karten) { const s = karten.flatMap(k => k.lernen?.log || []).filter(e => e.sicher === true); return s.length < 10 ? null : { sicher: s.length, gewusst: s.filter(gewusst).length }; }
 
 /** Vorsatz je Thema. behalten: Anteil, der beim nächsten Mal noch da sein soll. hoechstens: Tage bis zur nächsten Abfrage, sonst wächst der Abstand auf Jahre. „sammeln“ fragt nie von selbst. Die Werte sind unsere Festlegung. */
-export const ZIELE = { sammeln: { name: 'nur sammeln', behalten: 0.85, hoechstens: 365 }, erklaeren: { name: 'erklären können', behalten: 0.85, hoechstens: 365 }, sitzen: { name: 'soll sitzen', behalten: 0.9, hoechstens: 365 } };
+export const ZIELE = { sammeln: { name: 'erstmal kennenlernen', behalten: 0.85, hoechstens: 365 }, erklaeren: { name: 'erklären können', behalten: 0.85, hoechstens: 365 }, sitzen: { name: 'soll sitzen', behalten: 0.9, hoechstens: 365 } };
 /** Alle Karten unter einem Thema, über das Feld oben */
 export function imThema(karten, id) { const drin = new Set([id]); for (let n = 0; n !== drin.size;) { n = drin.size; for (const k of karten) if (k.oben && drin.has(k.oben)) drin.add(k.id); } return karten.filter(k => k.id !== id && drin.has(k.id)); }
 /** Art der Abfrage. Eine Frage kommt nur, wenn die Karte etwas zum Vergleichen hat. */
