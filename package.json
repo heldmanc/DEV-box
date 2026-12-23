@@ -6,6 +6,7 @@
   "description": "Zentrale Entwicklerstandards, Vorlagen und Skills für alle Apps",
   "scripts": {
     "test": "node --test tests/*.test.js template/tests/unit/*.test.js",
+    "updates-bauen": "node bausteine/updates/bauen.mjs",
     "hooks": "git config core.hooksPath .githooks"
   }
 }

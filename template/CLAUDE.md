@@ -23,6 +23,8 @@ oder Skills gilt immer der aktuelle Stand dort: https://github.com/heldmanc/DEV-
 4. App-Version und Service-Worker-Cache-Namen gemeinsam erhöhen.
 5. Commit-Nachricht: was sich für den Nutzer ändert und warum. Push nur grün (Pre-Push-Hook: `npm run hooks`). CI danach prüfen.
 
+6. Jede Änderung auf einem kurzen Branch (`feature/…`, `fix/…`), bei grünen Tests sofort nach `main`. Keine langlebigen Release-Branches. Apps auf dem Heimserver: Release nach `DEV-box/bausteine/updates/README.md`.
+
 ## Definition of Done
 - Anforderung erfüllt und durch automatisierte Tests abgedeckt; Bugfixes mit Regressionstest
 - Unit + E2E grün, lokal und in CI (android, desktop, iphone)

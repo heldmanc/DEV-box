@@ -1,0 +1,70 @@
+name: Test und Release
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  offen:
+    runs-on: ubuntu-latest
+    outputs:
+      apps: ${{ steps.liste.outputs.apps }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - id: liste
+        run: |
+          APPS="$(git tag | node scripts/freigabe.mjs)"
+          echo "apps=$APPS" >> "$GITHUB_OUTPUT"
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [heimserver, haushalt, zettelkasten]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - working-directory: ${{ matrix.app }}
+        run: |
+          npm ci
+          if grep -q '@playwright/test' package.json; then npx playwright install --with-deps; fi
+          npm test
+  release:
+    needs: [offen, test]
+    if: github.event_name == 'push' && needs.offen.outputs.apps != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    strategy:
+      fail-fast: false
+      matrix:
+        app: ${{ fromJSON(needs.offen.outputs.apps) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - working-directory: ${{ matrix.app }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          APP: ${{ matrix.app }}
+        run: |
+          npm ci
+          rm -rf release
+          npm run paket
+          [ "$(ls release | wc -l)" -eq 1 ] || { echo "In release/ muss genau eine Datei liegen"; exit 1; }
+          VERSION="$(node -p 'require("./package.json").version')"
+          gh release create "$APP-v$VERSION" release/* --target "$GITHUB_SHA" --title "$APP $VERSION" --generate-notes
