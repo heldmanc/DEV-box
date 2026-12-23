@@ -24,6 +24,8 @@ description: Use whenever building, changing or debugging any of Christian's app
 
 **Branches und Releases** (Christians Wunsch vom 23.12.2026: immer sofort veröffentlichen): kurzer Branch (`feature/…`, `fix/…`) → Tests grün → sofort nach `main` → Release je Version. Keine langlebigen Release-Branches, Fehler vorwärts reparieren. Apps auf dem Heimserver kommen über Releases in `heldmanc/home-server` von selbst auf seinen Mac: `bausteine/updates/README.md`. Dateien zum Herunterladen nur noch, solange das nicht eingerichtet ist.
 
+**Neue Apps** gehören auf den Heimserver und müssen dort ohne Code sofort nutzbar sein: `app.json`, eigenes Manifest und Symbol, Anmeldung über Tailscale (`bausteine/startseite/README.md`).
+
 ## 3. Definition of Done
 - Anforderung erfüllt und durch Tests abgedeckt; Bugfixes mit Regressionstest
 - Unit + E2E grün lokal und in CI (android, desktop, iphone)

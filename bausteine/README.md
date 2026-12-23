@@ -7,6 +7,8 @@ Fertige Funktionen für alle Apps. **Hier ändern**, dann in die Apps kopieren. 
 | `push/` | Benachrichtigungen aufs Handy, auch bei geschlossener App | Server: `createPush({ dir })` aus `push-server.mjs`, Wege `GET/POST/DELETE /api/push`, `POST /api/push/test`. Oberfläche: `push-client.js` → `AppPush()`. Service Worker: `importScripts('push-sw.js')`. Beispiel: Haushalt 2.4 |
 | `feedback/` | Blase unten rechts: Idee oder Problem per Sprache oder Text melden, technische Protokolle gehen mit | `feedback-client.js` → `AppFeedback({ app, logs, person, view, bottom })`, danach `.show(true)`. Nie Nutzerinhalte in `logs` |
 | `updates/` | Sofort veröffentlichen: grüne Tests auf `main` → Release → der Mac installiert es selbst | Regeln und Aufbau: `updates/README.md` |
+| `startseite/` | App-Liste des Heimservers mit Suche, Sortieren, Filtern und „Auf den Home-Bildschirm“; neue Apps erscheinen von selbst | `startseite/README.md` |
+| `anmeldung/` | Eigene Geräte über Tailscale erkennen, ohne Code | `startseite/README.md` |
 | `heimserver/` | Brücke für Apps mit eigenem Server zu den Diensten des Heimservers | `createHeimserver({ app })` aus `heimserver.mjs` → `listen`, `feedback`, `report` |
 
 ## Dienste des Heimservers (gleiche Adresse, gekoppeltes Gerät)
