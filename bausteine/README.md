@@ -10,7 +10,7 @@ Fertige Funktionen für alle Apps. **Hier ändern**, dann in die Apps kopieren. 
 | `wissen/` | Holt mit Claude ein dichtes Paket aus Karten und Kapiteln, nur nach einem Okay je Anfrage, nur für freigegebene Themen, mit Monatslimit | Server: `createWissen({ dir, keyFile })` aus `wissen.mjs` → `vorschlagen` (schickt nichts), `freigeben` (nur nach einem Ja des Menschen), `ablehnen`, `paket`, `kosten`. Karten sind Entwürfe; `herkunft` nennt Datum, Frage, gesendeten Text, Modell und den Stand „zusammengefasst“ |
 | `verlauf/` | Eintrag und Geschichte getrennt: Änderungen nur mit Grund, alte Fassungen zurückholen, kurze Notizen, Querverweise mit Begründung, Entscheidungen ersetzen | Reine Funktionen aus `verlauf.mjs` für Browser und Server: `neu`, `merke`, `aendere`, `zurueck`, `verbinde`, `ersetze`, `daten`, `fassungen` |
 | `wiederholen/` | Verteilte Abfrage in Sitzungen von 15 Minuten, Verständnisstufe, Vergleich von Selbsteinschätzung und Wissen | `createWiederholen()` aus `wiederholen.mjs` → `sitzung`, `bewerte`, dazu `stufe`, `einschaetzung`. Abstände von ts-fsrs 5.4.2 (MIT, in `vendor/`). Die Schwelle von sieben Tagen für „sitzt“ ist unsere Festlegung |
-| `ueberblick/` | Gestufte Trefferliste (4, dann 6, dann alles) mit Filter und festen Plätzen für Neues und wenig Zitiertes | `ueberblick(funde, { stufe, filter })` aus `ueberblick.mjs` |
+| `ueberblick/` | Gestufte Trefferliste (4, dann 6, dann alles) mit Filter und festen Plätzen für Neues und wenig Zitiertes | `ueberblick(funde, { stufe, filter })` und `verbreitung(zitationen)` aus `ueberblick.mjs`. Zitationen immer über alle Ausgaben sammeln |
 
 ## Dienste des Heimservers (gleiche Adresse, gekoppeltes Gerät)
 

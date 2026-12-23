@@ -13,3 +13,5 @@ export function ueberblick(funde, { stufe = 1, filter = 'alle', gewicht = 0.25, 
   const [a, b] = [GRENZEN[Math.min(stufe, 4) - 1], GRENZEN[Math.min(stufe, 3)]], eintraege = stufe > 3 ? [] : l.slice(a, b), bekannt = eintraege.filter(f => f.bekannt).length;
   return { eintraege, bekannt, neu: eintraege.length - bekannt, mehr: stufe < 3 && b < l.length };
 }
+/** Zitationen aller Ausgaben und Übersetzungen → 1–5, grob in Zehnerschritten. Unter 10 null: Bücher und deutsche Titel sind oft lückenhaft erfasst. */
+export function verbreitung(zitationen) { const n = zitationen.reduce((a, b) => a + b, 0); return n < 10 ? null : Math.min(5, Math.floor(Math.log10(n) * 2) - 1); }

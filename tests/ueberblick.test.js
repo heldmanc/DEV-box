@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { ueberblick } from '../bausteine/ueberblick/ueberblick.mjs';
+import { ueberblick, verbreitung } from '../bausteine/ueberblick/ueberblick.mjs';
 const f = (id, passung, verbreitung, bekannt) => ({ id, passung, verbreitung, bekannt }), viele = Array.from({ length: 20 }, (_, i) => f('f' + i, 5 - i / 5, 3, true));
 const ids = r => r.eintraege.map(e => e.id);
 
@@ -15,3 +15,8 @@ test('Etwas Neues und etwas wenig Zitiertes ist immer in der ersten Stufe, ist a
 });
 test('Der Filter zählt richtig und gilt für alle Stufen', () => { const l = [...viele, f('neu', 1, 1, false)]; assert.deepEqual(ids(ueberblick(l, { filter: 'neu' })), ['neu']); const r = ueberblick(l); assert.equal(r.bekannt + r.neu, r.eintraege.length); assert.equal(ueberblick(l, { filter: 'bekannt' }).eintraege.every(e => e.bekannt), true); });
 test('Leere Liste und falsche Stufe', () => { assert.deepEqual(ueberblick([]).eintraege, []); assert.throws(() => ueberblick(viele, { stufe: 0 })); });
+test('Verbreitung zählt alle Ausgaben zusammen, zu wenig Daten heißt unbekannt statt unbedeutend', () => {
+  // OpenAlex am 23.12.2026: „Liebe als Passion“ deutsch 2, 1, 0, 0 und englisch 208
+  assert.equal(verbreitung([2, 1, 0, 0]), null); assert.equal(verbreitung([2, 1, 0, 0, 208]), 3); assert.equal(verbreitung([]), null); assert.equal(verbreitung([12]), 1); assert.equal(verbreitung([50000]), 5);
+  const r = ueberblick([f('klassiker', 5, verbreitung([2, 1]), true), f('anderes', 4.5, 4, true)]); assert.equal(r.eintraege[0].id, 'klassiker');
+});
