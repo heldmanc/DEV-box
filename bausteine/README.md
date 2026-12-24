@@ -37,6 +37,8 @@ Fertige Funktionen für alle Apps. **Hier ändern**, dann in die Apps kopieren. 
 
 ## Tickets
 
+**Regel für jeden Chat:** Jede Entwicklungsaufgabe, jeder Fehler und jede neue Idee bekommt sofort ein Ticket, und sein Stand stimmt immer. Fehler zuerst festhalten, dann sofort und ohne Rückfrage beheben. Neue Funktionen erst nach Christians Freigabe. Werkzeug und Einzelheiten: `scripts/ticket.mjs` und `CLAUDE.md` in heldmanc/home-server.
+
 Issues im privaten Repo `heldmanc/home-server` mit Label `feedback`, dazu `idee` oder `problem` und die App. Der Stand ist genau ein Label: `neu` → `konzept` (mit `konzept-da`, sobald das Konzept als Kommentar steht) → `freigegeben` → `in-arbeit` → `fertig` oder `abgelehnt`. Umgesetzt wird erst, was Christian freigegeben hat; Probleme sofort. Namen und Texte aus Tickets nie in öffentliche Repos übernehmen.
 
 iPhone: Benachrichtigungen gehen nur in der App vom Home-Bildschirm und nur nach einem Tippen.
