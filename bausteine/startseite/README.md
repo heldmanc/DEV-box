@@ -13,7 +13,8 @@ Apps mit eigenem Server (Haushalt, Zettelkasten) bekommen einen Ordner nur mit `
 ## Einbauen
 - **Server:** `liesApps(dir)` statt der festen Liste in der Einrichtung. `fehler` ins Diagnose-Protokoll.
 - **Startseite:** `startseite-client.js` laden, `AppStartseite({ element, speicher: localStorage }).zeige(apps)`.
-- **Anmeldung in Heimserver, Haushalt und Zettelkasten:** beim Start `eigentuemer = besitzer(<tailscale status --json>)`, dann `wer = createAnmeldung({ eigentuemer })`. In der Prüfung zuerst Schlüssel oder Cookie, sonst `wer(req)`. Scheitert Tailscale beim Start, ohne `eigentuemer` weiterlaufen und später erneut versuchen, nie ersatzweise alle zulassen.
+- **Anmeldung in Heimserver, Haushalt und Zettelkasten:** im Startteil `wer = tailscaleAnmeldung({ log })`. Sie liest das Konto des Macs selbst, versucht es ohne Tailscale alle 30 Sekunden wieder und lässt bis dahin niemanden ohne Code hinein. In der Prüfung zuerst Schlüssel oder Cookie, sonst `wer(req)`. In Tests eine eigene Funktion übergeben. Den Kontonamen nie in Diagnose oder Berichte schreiben.
+- **Abmelden:** Wer sich ausdrücklich abmeldet, wird erst nach Eingabe des Codes wieder erkannt (Zettelkasten: Cookie `zk=aus`).
 - Die Oberfläche fragt erst den Stand ab und zeigt die Code-Eingabe nur bei 401.
 
 ## Sicherheit

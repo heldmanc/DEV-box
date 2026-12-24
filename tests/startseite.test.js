@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { besitzer, createAnmeldung } from '../bausteine/anmeldung/anmeldung.mjs';
+import { besitzer, createAnmeldung, tailscaleAnmeldung, tailscaleStatus } from '../bausteine/anmeldung/anmeldung.mjs';
 import { liesApps, pruefeAngaben, pruefeHomescreen } from '../bausteine/startseite/apps.mjs';
 import '../bausteine/startseite/startseite-client.js';
 const { ordne } = globalThis.AppStartseite;
@@ -26,6 +26,14 @@ test('Anmeldung: nur das eigene Konto kommt ohne Code hinein', () => {
 test('Besitzer des Macs aus Tailscale', () => {
   const s = { Self: { UserID: 7 }, User: { 7: { LoginName: 'Ich@Example.com' }, 8: { LoginName: 'sie@example.com' } } };
   assert.equal(besitzer(JSON.stringify(s)), 'ich@example.com'); assert.equal(besitzer({ ...s, Self: { UserID: 7, Tags: ['tag:server'] } }), null); assert.equal(besitzer({}), null);
+});
+
+test('Anmeldung holt das Konto selbst, auch wenn Tailscale erst später startet, und lässt vorher niemanden hinein', async () => {
+  const s = JSON.stringify({ Self: { UserID: 7 }, User: { 7: { LoginName: 'ich@example.com' } } }), log = []; let da = false, n = 0;
+  const wer = tailscaleAnmeldung({ lies: async () => { n++; if (!da) throw new Error('aus'); return s; }, alle: 5, log: (w, e) => log.push(e.message) });
+  await new Promise(r => setTimeout(r, 40)); assert.ok(n > 1); assert.equal(wer(req()), null); assert.deepEqual(log, ['aus'], 'nur einmal melden');
+  da = true; await new Promise(r => setTimeout(r, 40)); assert.deepEqual(wer(req()).scope, ['*']); const m = n; await new Promise(r => setTimeout(r, 30)); assert.equal(n, m, 'danach Ruhe'); wer.stop();
+  await assert.rejects(tailscaleStatus('/gibt/es/nicht'), /antwortet nicht/);
 });
 
 const A = [{ id: 'haushalt', name: 'Unser Haushalt', bereich: 'Alltag', seit: '2026-12-23' }, { id: 'jazz', name: 'Jazz ear trainer', bereich: 'Musik', seit: '2026-12-19', beschreibung: 'Gehör üben' }, { id: 'ideen', name: 'Ideen', bereich: 'Planung', seit: '2026-12-24' }];

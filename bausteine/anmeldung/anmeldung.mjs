@@ -2,6 +2,16 @@
 // „tailscale serve“ schreibt in jede Anfrage, welches Tailscale-Konto sie schickt, und entfernt gefälschte Angaben.
 // Gilt nur, wenn der Server ausschließlich auf 127.0.0.1 hört. Der Code bleibt als zweiter Weg für alle anderen.
 
+import { execFile } from 'node:child_process';
+import { existsSync } from 'node:fs';
+
+const PROGRAMME = ['/usr/local/bin/tailscale', '/opt/homebrew/bin/tailscale', '/Applications/Tailscale.app/Contents/MacOS/Tailscale'];
+/** „tailscale status --json“. TAILSCALE_BE_CLI: sonst öffnet das App-Programm ohne Terminal ein Fenster, statt zu antworten */
+export const tailscaleStatus = (programm = PROGRAMME.find(p => existsSync(p))) => new Promise((ok, no) => {
+  if (!programm) return no(new Error('Tailscale nicht gefunden'));
+  execFile(programm, ['status', '--json'], { timeout: 10000, maxBuffer: 2e7, env: { ...process.env, TAILSCALE_BE_CLI: '1' } }, (e, out) => e ? no(new Error('Tailscale antwortet nicht')) : ok(out));
+});
+
 /** Konto des Macs aus „tailscale status --json“. Bei einem Gerät mit Tag gibt es keins → null */
 export function besitzer(status) {
   const s = typeof status === 'string' ? JSON.parse(status) : status;
@@ -26,4 +36,17 @@ export function createAnmeldung({ eigentuemer, gaeste = {} }) {
     const scope = login === ich ? ['*'] : erlaubt.get(login);
     return scope ? { id: 'ts:' + login, name: login, scope } : null;
   };
+}
+
+/** Fertig zum Einbauen: liest das Konto beim Start, versucht es ohne Tailscale alle 30 Sekunden wieder und lässt bis dahin niemanden ohne Code hinein */
+export function tailscaleAnmeldung({ lies = tailscaleStatus, gaeste, alle = 30000, log = () => {} } = {}) {
+  let wer = () => null, uhr, gemeldet = false;
+  (async function hole() {
+    let eigentuemer = null, grund = 'kein Konto angemeldet';
+    try { eigentuemer = besitzer(await lies()); } catch (e) { grund = e.message; }
+    if (eigentuemer) { wer = createAnmeldung({ eigentuemer, gaeste }); return; }
+    if (!gemeldet) { gemeldet = true; log('Anmeldung ohne Code', new Error(grund)); }
+    uhr = setTimeout(hole, alle); uhr.unref();
+  })();
+  return Object.assign(req => wer(req), { stop: () => clearTimeout(uhr) });
 }
