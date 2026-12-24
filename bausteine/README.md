@@ -11,7 +11,7 @@ Fertige Funktionen für alle Apps. **Hier ändern**, dann in die Apps kopieren. 
 | `updates/` | Sofort veröffentlichen: grüne Tests auf `main` → Release → der Mac installiert es selbst | Regeln und Aufbau: `updates/README.md` |
 | `bilder/` | Fotos hochladen: speichern auf dem Mac, schräge Aufnahmen über vier Ecken gerade ziehen | Heimserver-Apps nutzen `PUT/GET/DELETE /api/bilder/<app>/<name>`, Apps mit eigenem Server `createBilder(ordner)` aus `bilder.mjs`. Ordner außerhalb von `daten/`, damit Sicherungen klein bleiben. Im Browser `entzerre`, `groesse`, `gueltig` aus `entzerren.js`. Oberfläche als Vorlage: `apps/malerei/eigene.js` im Heimserver |
 | `startseite/` | App-Liste des Heimservers mit Suche, Sortieren, Filtern und „Auf den Home-Bildschirm“; neue Apps erscheinen von selbst | `startseite/README.md` |
-| `gespraech/` | Freihändiges Gespräch: zuhören, Pause erkennen, Antwort satzweise vorlesen, antippen unterbricht | `sprechen.js` + `mic.js` → `createGespraech({ hoere, stimme, antworte, onState })`. Stimme: `POST /api/ai/say` am Heimserver. Zuerst im Journal |
+| `gespraech/` | Freihändiges Gespräch: zuhören, Pause erkennen, Antwort satzweise vorlesen, antippen unterbricht | `sprechen.js` + `mic.js` → `createGespraech({ hoere, stimme, antworte, onState })`. Stimme: `POST /api/ai/say` am Heimserver. Zuerst im Journal. Nur kurz diktieren statt tippen: `diktat(knopf, feld, melde)` aus `aufnahme.js`, der Knopf liegt in einem offenen `<dialog>`. Zuerst in „Ideen“ |
 | `geraete/` | Jedes Gerät einzeln anmelden und sperren, Bremse und Warnung bei falschen Codes | `createGeraete`, `createVersuche`. Zuerst im Haushalt |
 | `gaeste/` | Eigener Lese-Zugang für andere Personen, getrennt vom eigenen | `createGaeste`, braucht `geraete`. Zuerst im Zettelkasten |
 | `anmeldung/` | Eigene Geräte über Tailscale erkennen, ohne Code | `startseite/README.md` |
@@ -35,7 +35,7 @@ Fertige Funktionen für alle Apps. **Hier ändern**, dann in die Apps kopieren. 
 | Weg | Zweck |
 |---|---|
 | `POST /api/ai/listen` | 16-Bit-Ton, 16 kHz, mono → `{ text }`. Nichts wird gespeichert |
-| `POST /api/ai/say` | `{ text }` → Ton (WAV) mit der besten deutschen Stimme des Macs. Nichts wird gespeichert |
+| `POST /api/ai/say` | `{ text, tempo? }` → Ton (WAV). **Eine Stimme für alle Apps:** Sie kommt aus dem Zettelkasten und wird nur dort gewählt, sonst spricht die Mac-Stimme. Jede App liest über diesen Weg vor und lädt nie selbst ein Stimmmodell. Nur Deutsch, englische Texte spricht das Gerät. Nichts wird gespeichert |
 | `POST /api/ai/chat` | Antwort der KI auf dem Mac |
 | `POST /api/report` | `{ app, title, body }` → öffentliches Diagnose-Issue, nur Technik |
 | `POST /api/feedback` | `{ app, kind, text, person, view, logs }` → Ticket im privaten Repo |
@@ -46,6 +46,6 @@ Fertige Funktionen für alle Apps. **Hier ändern**, dann in die Apps kopieren. 
 
 **Ticket-Text nach agiler Vorlage** (Constantins Wunsch vom 24.12.2026): Kontext, Wortlaut, Nutzen, Akzeptanzkriterien als Liste mit `- [ ]`, Ressourcen (Dateien, Bausteine, Tests, verwandte Tickets, Links), Rahmen, Nicht dabei, Offene Fragen, Aufwand; bei Fehlern dazu Schritte, Erwartet, Tatsächlich. Wer das Ticket umsetzt, kennt den Chat nicht: Alles, was zur Lösung nötig ist, steht im Ticket. Nichts erfinden. `scripts/ticket.mjs` in home-server zeigt die Vorlage und lehnt Unvollständiges ab.
 
-Issues im privaten Repo `heldmanc/home-server` mit Label `feedback`, dazu `idee` oder `problem` und die App. Der Stand ist genau ein Label: `neu` → `konzept` (mit `konzept-da`, sobald das Konzept als Kommentar steht) → `freigegeben` → `in-arbeit` → `fertig` oder `abgelehnt`. Umgesetzt wird erst, was Constantin freigegeben hat; Probleme sofort. Namen und Texte aus Tickets nie in öffentliche Repos übernehmen.
+Issues im privaten Repo `heldmanc/home-server` mit Label `feedback`, dazu `idee` oder `problem` und die App. Der Stand ist genau ein Label: `neu` → `konzept` (mit `konzept-da`, sobald das Konzept als Kommentar steht) → `freigegeben` → `in-arbeit` → `fertig` oder `abgelehnt`. Dazu Art (`epic`, `aufgabe`, `idee`, `problem`), Priorität `prio-1` bis `prio-3` (vergibt Constantin, Fehler immer zuerst) und `frage`, wenn eine Antwort von ihm fehlt (`ticket.mjs frage`). Umgesetzt wird erst, was Constantin freigegeben hat; Probleme sofort. Namen und Texte aus Tickets nie in öffentliche Repos übernehmen.
 
 iPhone: Benachrichtigungen gehen nur in der App vom Home-Bildschirm und nur nach einem Tippen.
