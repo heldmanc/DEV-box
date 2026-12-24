@@ -1,6 +1,6 @@
 # Bausteine „startseite“ und „anmeldung“: neue App, sofort auf dem Handy
 
-Ziel (Christians Wunsch vom 24.12.2026): Eine neue App steht nach dem Release ohne Code und ohne Rechner auf der Startseite des Heimservers und lässt sich als eigenes Symbol speichern.
+Ziel (Constantins Wunsch vom 24.12.2026): Eine neue App steht nach dem Release ohne Code und ohne Rechner auf der Startseite des Heimservers und lässt sich als eigenes Symbol speichern.
 
 ## Neue App
 1. Ordner `heimserver/apps/<id>/` in `heldmanc/home-server` mit der App und `app.json`:
@@ -18,6 +18,6 @@ Apps mit eigenem Server (Haushalt, Zettelkasten) bekommen einen Ordner nur mit `
 - Die Oberfläche fragt erst den Stand ab und zeigt die Code-Eingabe nur bei 401.
 
 ## Sicherheit
-- Nur Christians Tailscale-Konto kommt ohne Code hinein, auf allen seinen Geräten. Wer sein entsperrtes Handy hat, hat auch die Apps. Verlorenes Gerät: in der Tailscale-Geräteliste entfernen.
-- Andere Konten nur über `gaeste` und nur nach Christians Okay je App. Sonst gilt für sie weiter der Code.
+- Nur Constantins Tailscale-Konto kommt ohne Code hinein, auf allen seinen Geräten. Wer sein entsperrtes Handy hat, hat auch die Apps. Verlorenes Gerät: in der Tailscale-Geräteliste entfernen.
+- Andere Konten nur über `gaeste` und nur nach Constantins Okay je App. Sonst gilt für sie weiter der Code.
 - Der Server muss auf `127.0.0.1` hören, sonst wären die Angaben fälschbar. Nie `tailscale funnel`.

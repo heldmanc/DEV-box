@@ -37,8 +37,10 @@ Fertige Funktionen für alle Apps. **Hier ändern**, dann in die Apps kopieren. 
 
 ## Tickets
 
-**Regel für jeden Chat:** Jede Entwicklungsaufgabe, jeder Fehler und jede neue Idee bekommt sofort ein Ticket, und sein Stand stimmt immer. Fehler zuerst festhalten, dann sofort und ohne Rückfrage beheben. Neue Funktionen erst nach Christians Freigabe. Werkzeug und Einzelheiten: `scripts/ticket.mjs` und `CLAUDE.md` in heldmanc/home-server.
+**Regel für jeden Chat:** Jede Entwicklungsaufgabe, jeder Fehler und jede neue Idee bekommt sofort ein Ticket, und sein Stand stimmt immer. Fehler zuerst festhalten, dann sofort und ohne Rückfrage beheben. Neue Funktionen erst nach Constantins Freigabe. Werkzeug und Einzelheiten: `scripts/ticket.mjs` und `CLAUDE.md` in heldmanc/home-server.
 
-Issues im privaten Repo `heldmanc/home-server` mit Label `feedback`, dazu `idee` oder `problem` und die App. Der Stand ist genau ein Label: `neu` → `konzept` (mit `konzept-da`, sobald das Konzept als Kommentar steht) → `freigegeben` → `in-arbeit` → `fertig` oder `abgelehnt`. Umgesetzt wird erst, was Christian freigegeben hat; Probleme sofort. Namen und Texte aus Tickets nie in öffentliche Repos übernehmen.
+**Ticket-Text nach agiler Vorlage** (Constantins Wunsch vom 24.12.2026): Kontext, Wortlaut, Nutzen, Akzeptanzkriterien als Liste mit `- [ ]`, Ressourcen (Dateien, Bausteine, Tests, verwandte Tickets, Links), Rahmen, Nicht dabei, Offene Fragen, Aufwand; bei Fehlern dazu Schritte, Erwartet, Tatsächlich. Wer das Ticket umsetzt, kennt den Chat nicht: Alles, was zur Lösung nötig ist, steht im Ticket. Nichts erfinden. `scripts/ticket.mjs` in home-server zeigt die Vorlage und lehnt Unvollständiges ab.
+
+Issues im privaten Repo `heldmanc/home-server` mit Label `feedback`, dazu `idee` oder `problem` und die App. Der Stand ist genau ein Label: `neu` → `konzept` (mit `konzept-da`, sobald das Konzept als Kommentar steht) → `freigegeben` → `in-arbeit` → `fertig` oder `abgelehnt`. Umgesetzt wird erst, was Constantin freigegeben hat; Probleme sofort. Namen und Texte aus Tickets nie in öffentliche Repos übernehmen.
 
 iPhone: Benachrichtigungen gehen nur in der App vom Home-Bildschirm und nur nach einem Tippen.

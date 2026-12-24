@@ -24,6 +24,8 @@ oder Skills gilt immer der aktuelle Stand dort: https://github.com/heldmanc/DEV-
 5. Commit-Nachricht: was sich für den Nutzer ändert und warum. Push nur grün (Pre-Push-Hook: `npm run hooks`). CI danach prüfen.
 
 6. Jede Änderung auf einem kurzen Branch (`feature/…`, `fix/…`), bei grünen Tests sofort nach `main`. Keine langlebigen Release-Branches. Apps auf dem Heimserver: Release nach `DEV-box/bausteine/updates/README.md`.
+7. Jede Aufgabe hat ein Ticket nach der agilen Vorlage mit allem Kontext zur Lösung: `DEV-box/bausteine/README.md`, Abschnitt „Tickets“.
+8. **Sparsam lesen:** Vor dem Öffnen `wc -c` oder `grep -n`, dann nur die nötigen Zeilen. Gebaute und sehr große Dateien nie ganz lesen, Ausgaben kürzen, bei Tests nur Zusammenfassung und Fehler.
 
 ## Definition of Done
 - Anforderung erfüllt und durch automatisierte Tests abgedeckt; Bugfixes mit Regressionstest
