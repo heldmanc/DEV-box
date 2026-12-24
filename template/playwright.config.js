@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
+process.env.TZ = 'Europe/Berlin'; // wie im Browser (timezoneId), sonst sind die Tests nach Mitternacht einen Tag auseinander
 
 const PORT = 4173;
 const media = ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'];
