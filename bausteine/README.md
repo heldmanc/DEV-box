@@ -10,6 +10,7 @@ Fertige Funktionen für alle Apps. **Hier ändern**, dann in die Apps kopieren. 
 | `startseite/` | App-Liste des Heimservers mit Suche, Sortieren, Filtern und „Auf den Home-Bildschirm“; neue Apps erscheinen von selbst | `startseite/README.md` |
 | `gespraech/` | Freihändiges Gespräch: zuhören, Pause erkennen, Antwort satzweise vorlesen, antippen unterbricht | `sprechen.js` + `mic.js` → `createGespraech({ hoere, stimme, antworte, onState })`. Stimme: `POST /api/ai/say` am Heimserver. Zuerst im Journal |
 | `geraete/` | Jedes Gerät einzeln anmelden und sperren, Bremse und Warnung bei falschen Codes | `createGeraete`, `createVersuche`. Zuerst im Haushalt |
+| `gaeste/` | Eigener Lese-Zugang für andere Personen, getrennt vom eigenen | `createGaeste`, braucht `geraete`. Zuerst im Zettelkasten |
 | `anmeldung/` | Eigene Geräte über Tailscale erkennen, ohne Code | `startseite/README.md` |
 | `uebung/` | Übe-Journal: Fragen nach dem Üben, kalter Test nach 1, 3, 7 und 21 Tagen, Plan für heute, Wochenrückblick | `naechsteFrage`, `stand`, `plan`, `woche` aus `uebung.mjs`. Zuerst für „Gitarre üben“ im Zettelkasten |
 | `sicherheit/` | Findet Schlüssel und echte Daten im Repo | `node geheimnisse.mjs` in Actions, vor jedem Release |
