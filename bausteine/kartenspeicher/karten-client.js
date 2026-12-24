@@ -47,7 +47,8 @@
     }
     /** @returns {Promise<boolean>} true, wenn abgeglichen */
     function jetzt() {
-      return laeuft = laeuft || (async () => {
+      if (laeuft) { nochmal = true; return laeuft; }                      // Änderung mitten im Abgleich: noch eine Runde
+      return laeuft = (async () => {
         try { for (let i = 0; i < 3; i++) { nochmal = false; await lauf(); if (!nochmal) break; } return true; }
         catch (e) { if (e.status && ![401, 403, 404, 502, 503].includes(e.status)) log(e.message); return false; }   // Mac schläft oder Speicher ist aus: später noch einmal
         finally { laeuft = null; }
