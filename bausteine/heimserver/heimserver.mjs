@@ -18,6 +18,8 @@ export function createHeimserver({ app, url = 'http://127.0.0.1:8787', keyFile =
     /** 16-Bit-Ton, 16 kHz, mono → { text } */
     listen: buf => call('/api/ai/listen', buf, 'application/octet-stream', 180000),
     feedback: b => json('/api/feedback', b),
+    /** Stand der Meldungen, die mit eigener Kennung (ref) geschickt wurden → { stand: { ref: 'neu' | 'konzept' | … } } */
+    stand: () => json('/api/feedback/stand', {}),
     report: b => json('/api/report', b)
   };
 }
