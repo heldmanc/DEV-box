@@ -44,6 +44,8 @@ export function createGeraete({ datei, uebergang = 30, now = Date.now }) {
       sichere({ altBis: 0, geraete: s.geraete.filter(x => x !== g) });
       return g.push || '';
     },
+    /** Das Gerät meldet sich selbst ab: nur sein Schlüssel fällt weg, alle anderen bleiben angemeldet */
+    abmelden(id) { if (s.geraete.some(x => x.id === id)) sichere({ ...s, geraete: s.geraete.filter(x => x.id !== id) }); },
     merkePush(id, push) { if (s.geraete.some(x => x.id === id && x.push !== push)) sichere({ ...s, geraete: s.geraete.map(x => x.id === id ? { ...x, push } : x) }); },
     altGilt: () => now() < s.altBis
   };

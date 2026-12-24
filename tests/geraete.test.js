@@ -25,3 +25,8 @@ test('Falsche Codes: ab fünf eine Warnung je Stunde, ab zehn Pause', () => {
   assert.equal(v.gesperrt(), true); assert.deepEqual(w, [5]); jetzt += 11 * 6e4; assert.equal(v.gesperrt(), false);
   jetzt += 36e5; for (let i = 0; i < 5; i++) v.falsch(); assert.deepEqual(w, [5, 5]); assert.equal(geraeteName(''), 'Gerät');
 });
+
+test('Abmelden entfernt nur das eigene Gerät, alle anderen bleiben samt Übergang angemeldet', t => {
+  const d = mkdtempSync(join(tmpdir(), 'ge-')); t.after(() => rmSync(d, { recursive: true })); const g = createGeraete({ datei: join(d, 'g.json') }), a = g.neu('iPhone'), b = g.neu('Macintosh');
+  g.abmelden(a.geraet.id); g.abmelden('gibtsnicht'); assert.equal(g.finde(a.schluessel), null); assert.equal(g.finde(b.schluessel).name, 'Mac'); assert.equal(g.altGilt(), true);
+});
