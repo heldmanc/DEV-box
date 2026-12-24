@@ -10,9 +10,9 @@ import { FORMAT, zerlege } from '../karten/karten.mjs';
 const fail = (status, msg) => Object.assign(new Error(msg), { status });
 const line = (s, n) => String(s ?? '').replace(/\s+/g, ' ').trim().slice(0, n);
 // maxTokens enthält auch das Nachdenken des Modells
-export const UMFANG = { klein: { karten: 10, maxTokens: 8000 }, mittel: { karten: 25, maxTokens: 16000 }, gross: { karten: 50, maxTokens: 32000 } };
+export const UMFANG = { klein: { karten: 5, maxTokens: 8000 }, mittel: { karten: 12, maxTokens: 16000 }, gross: { karten: 25, maxTokens: 32000 } };
 const SYSTEM = `Du lieferst Wissen für einen Zettelkasten. Eine kleinere KI arbeitet später ohne dich damit weiter, erklärt daraus und macht Podcasts.
-Schreibe Deutsch, maximal dicht: ein Gedanke pro Karte, Definition, Begründung und Abgrenzung in zwei bis vier Sätzen, keine Einleitungen, keine Wiederholungen.
+Schreibe Deutsch. Lieber wenige Karten mit vollem Kontext als viele knappe: Die kleine KI weiß nur, was auf der Karte steht. Jede Karte ist allein verständlich, jeder Satz trägt etwas bei.
 Umschreibe Werke in eigenen Worten, keine längeren Zitate. Quelle nur, wenn du sicher bist. Erfinde keine Seitenzahlen.
 Lass aus, was in der Liste der vorhandenen Karten steht.
 ${FORMAT}`;
