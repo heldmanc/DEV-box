@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import crypto from 'node:crypto';
 import { laute, lesbar } from '../bausteine/stimme/aussprache.mjs';
-import { createStimme, stuecke, wav } from '../bausteine/stimme/stimme.mjs';
+import { STIMMEN, createStimme, stuecke, wav, zahlen } from '../bausteine/stimme/stimme.mjs';
 test('Abkürzungen, Jahreszahlen und Fremdwörter klingen richtig', () => {
   assert.equal(lesbar('Das ist z. B. ein **Code** [1, 2].'), 'Das ist zum Beispiel ein Code .'); assert.equal(lesbar('Um 1800, dann 1982 und die 1970er'), 'Um 18 hundert, dann 19 hundert 82 und die 19 hundert 70er');
   assert.equal(lesbar('1500 Euro und 1.234 Karten, 2027'), '1500 Euro und 1.234 Karten, 2027'); assert.equal(lesbar('Jazz-Voicings bei Miles'), 'Dschäss-Woissings bei Mails'); assert.equal(lesbar('S. 12, ca. 5 %'), 'Seite 12, etwa 5 Prozent');
@@ -20,9 +20,31 @@ function bau(o = {}) {
 }
 test('Ohne Modell nicht bereit; nach dem Laden mit richtiger Prüfsumme schon', async () => {
   const x = bau(); try { assert.equal(x.s.bereit(), false); assert.equal(await x.s.sprich('Hallo.'), null); await x.s.holen(); assert.equal(x.s.bereit(), true); assert.equal((await x.s.sprich('Hallo.', 0.9)).toString('latin1', 0, 4), 'RIFF'); await x.s.holen(); assert.equal(x.holen, 1); } finally { x.s.ende(); fs.rmSync(x.dir, { recursive: true }); }
-  const y = bau({ kaputt: true }); try { await assert.rejects(y.s.holen(), /Prüfsumme/); assert.equal(y.s.bereit(), false); assert.deepEqual(fs.readdirSync(y.dir), [], 'nichts Halbes bleibt liegen'); } finally { y.s.ende(); fs.rmSync(y.dir, { recursive: true }); }
+  const y = bau({ kaputt: true }); try { await assert.rejects(y.s.holen(), /Prüfsumme/); assert.equal(y.s.bereit(), false); assert.deepEqual(fs.readdirSync(path.join(y.dir, 'martin')), [], 'nichts Halbes bleibt liegen'); } finally { y.s.ende(); fs.rmSync(y.dir, { recursive: true }); }
 });
 test('Ist der Rechner zu langsam, übernimmt die andere Stimme', async () => { const x = bau({ dauer: 1500 }); try { await x.s.holen(); for (let i = 0; i < 3; i++) await x.s.sprich('Hallo.'); assert.equal(x.s.bereit(), false); assert.match(x.s.stand().grund, /zu langsam/); assert.equal(await x.s.sprich('Hallo.'), null); } finally { x.s.ende(); fs.rmSync(x.dir, { recursive: true }); } });
 test('Ein unaussprechbarer Satz schaltet die Stimme nicht ab', async () => { const x = bau({ mehr: { sprecher: async t => /kaputt/.test(t[0]) ? [] : t } }); try { await x.s.holen(); assert.equal(await x.s.sprich('kaputt'), null); assert.ok(await x.s.sprich('Gut.')); } finally { x.s.ende(); fs.rmSync(x.dir, { recursive: true }); } });
 test('Speicher wird nach einer Pause frei und bei Bedarf neu geladen', async () => { const x = bau({ idleMs: 10 }); try { await x.s.holen(); await x.s.sprich('Eins.'); await new Promise(r => setTimeout(r, 60)); assert.equal(x.weg, 1); assert.ok(await x.s.sprich('Zwei.')); assert.equal(x.geladen, 2); } finally { x.s.ende(); fs.rmSync(x.dir, { recursive: true }); } });
 test('Aufwärmen lädt genau einmal', async () => { const x = bau(); try { x.s.warm(); assert.equal(x.geladen, 0); await x.s.holen(); x.s.warm(); x.s.warm(); await x.s.sprich('Hallo.'); assert.equal(x.geladen, 1); } finally { x.s.ende(); fs.rmSync(x.dir, { recursive: true }); } });
+const PIPER = STIMMEN.find(s => s.archiv);
+test('Mehrere Stimmen: jede wird einzeln geladen, geprüft, entpackt und gemessen', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'stimmen-')), x = { t: 0, geladen: [], weg: [], entpackt: [] }, neu = () => createStimme({ dir, summe: SUMME, fetch: async () => new Response(DATEI), uhr: () => x.t, sprecher: async t => t, idleMs: 1e6,
+    entpacken: async (archiv, ordner, namen) => { x.entpackt.push(namen); for (const n of namen) fs.writeFileSync(path.join(ordner, n), 'x'); },
+    laden: async (datei, s) => { x.geladen.push(s.id); return { rate: 16000, ton: async () => { x.t += 200; return new Float32Array(16000); }, ende: async () => { x.weg.push(s.id); } }; } });
+  let s = neu(); try {
+    assert.ok(STIMMEN.length >= 3 && STIMMEN.every(v => v.name && v.wie && v.lizenz && /^[0-9a-f]{64}$/.test(v.summe)));
+    assert.deepEqual(s.liste().map(v => v.bereit), STIMMEN.map(() => false)); assert.equal(await s.sprich('Hallo.', 1, PIPER.id), null);
+    await s.vorbereiten(); assert.ok(s.liste().every(v => v.bereit && v.faktor === 0.2), JSON.stringify(s.liste())); assert.equal(x.entpackt.length, STIMMEN.filter(v => v.archiv).length);
+    assert.ok(!fs.readdirSync(path.join(dir, PIPER.id)).some(n => /neu|bz2/.test(n)), 'nichts Halbes bleibt liegen');
+    assert.equal((await s.sprich('Hallo.', 1, PIPER.id)).readUInt32LE(24), 16000, 'jede Stimme hat ihre eigene Abtastrate'); assert.equal(s.name(PIPER.id), PIPER.name); assert.equal(s.name('gibtsnicht'), 'Martin');
+    await s.sprich('Hallo.', 1, 'martin'); assert.equal(x.geladen.length - x.weg.length, 1, 'nur ein Modell liegt im Speicher'); assert.equal(x.weg.at(-1), PIPER.id);
+    await s.ende(); const vorher = x.geladen.length; s = neu(); assert.equal(s.liste()[0].faktor, 0.2, 'Messung bleibt erhalten'); await s.vorbereiten(); assert.equal(x.geladen.length, vorher, 'misst nicht noch einmal');
+  } finally { await s.ende(); fs.rmSync(dir, { recursive: true }); }
+});
+test('Eine langsame Stimme sperrt nur sich selbst; eine kaputte hält die anderen nicht auf', async () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'stimmen-')); let t = 0; const s = createStimme({ dir, summe: SUMME, fetch: async a => new Response(String(a).includes(PIPER.archiv) ? 'halb' : DATEI), uhr: () => t, sprecher: async x => x, idleMs: 1e6, entpacken: async (a, o, n) => n.forEach(x => fs.writeFileSync(path.join(o, x), 'x')),
+    laden: async (d, v) => ({ rate: 24000, ton: async () => { t += v.id === 'martin' ? 1500 : 100; return new Float32Array(24000); }, ende: async () => {} }) });
+  try { await s.vorbereiten(); const l = Object.fromEntries(s.liste().map(v => [v.id, v])); assert.equal(l[PIPER.id].bereit, false); for (let i = 0; i < 3; i++) await s.sprich('Hallo.'); assert.equal(s.bereit('martin'), false); assert.match(s.stand('martin').grund, /zu langsam/); const gut = STIMMEN.find(v => v.archiv && v !== PIPER); assert.equal(s.bereit(gut.id), true); assert.ok(await s.sprich('Hallo.', 1, gut.id)); }
+  finally { await s.ende(); fs.rmSync(dir, { recursive: true }); }
+});
+test('Laute für die weiteren Stimmen: Anfang, Pausen dazwischen, Ende; Unbekanntes fällt weg', () => { assert.deepEqual(zahlen('ab#', { '^': [1], _: [0], $: [2], a: [5], b: [6] }), [1, 0, 5, 0, 6, 0, 2]); });
