@@ -16,5 +16,5 @@ test('zwei Geräte werden gleich, bei doppelter Änderung bleiben beide Fassunge
 test('eine Karte, die die App nicht annimmt, bleibt im Speicher', async () => {
   const f = server(), b = geraet(f, 'b'); b.k = { m1: { title: 'Nur Text', text: 'Idee', daten: {} } }; await b.a.jetzt();
   const a = KartenAbgleich({ app: 'a', fetch: f, neueId: () => 'neu', lesen: () => ({}), schreiben: () => {}, speicher: { getItem: () => null, setItem: () => {} } }); await a.jetzt(); await a.jetzt();
-  await b.a.jetzt(); assert.deepEqual(Object.keys(b.k), ['m1']);
+  const c = geraet(f, 'c'); await c.a.jetzt(); assert.deepEqual(Object.keys(c.k), ['m1']);   // ein frisches Gerät sieht, was wirklich im Speicher liegt
 });
