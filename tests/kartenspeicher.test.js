@@ -13,3 +13,8 @@ test('zwei Geräte werden gleich, bei doppelter Änderung bleiben beide Fassunge
   a.k = { m1: { ...a.k.m1, title: 'A' } }; b.k = { m1: { ...b.k.m1, title: 'B' } }; await a.a.jetzt(); await b.a.jetzt(); await a.a.jetzt(); assert.deepEqual(Object.values(a.k).map(x => x.title).sort(), ['A', 'B (andere Fassung)']); assert.deepEqual(Object.keys(a.k).sort(), Object.keys(b.k).sort());
   a.k = {}; await a.a.jetzt(); assert.equal(Object.keys(a.k).length, 2, 'geleerter Browser löscht nichts');
 });
+test('eine Karte, die die App nicht annimmt, bleibt im Speicher', async () => {
+  const f = server(), b = geraet(f, 'b'); b.k = { m1: { title: 'Nur Text', text: 'Idee', daten: {} } }; await b.a.jetzt();
+  const a = KartenAbgleich({ app: 'a', fetch: f, neueId: () => 'neu', lesen: () => ({}), schreiben: () => {}, speicher: { getItem: () => null, setItem: () => {} } }); await a.jetzt(); await a.jetzt();
+  const c = geraet(f, 'c'); await c.a.jetzt(); assert.deepEqual(Object.keys(c.k), ['m1']);   // ein frisches Gerät sieht, was wirklich im Speicher liegt
+});

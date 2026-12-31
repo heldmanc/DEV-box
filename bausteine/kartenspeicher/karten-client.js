@@ -1,6 +1,7 @@
 // Baustein „karten-client“ (DEV-box/bausteine/kartenspeicher): hält die Karten einer App mit dem gemeinsamen Kartenspeicher gleich.
 // Die App arbeitet weiter mit ihrem eigenen Speicher und geht auch ohne Mac. Abgeglichen wird, sobald er erreichbar ist.
 //   const k = KartenAbgleich({ app: 'jazz', lesen: () => ({ id: { title, text, daten } }), schreiben: (id, wert | null) => {}, neueId: () => '…', log: m => {} });
+//   Karten, mit denen die App nichts anfangen kann, lässt schreiben() einfach weg: Sie bleiben im Speicher unberührt.
 //   k.bald() nach jeder Änderung. Haben Gerät und Speicher dieselbe Karte geändert, bleiben beide Fassungen.
 (function (g) {
   const ordne = v => Array.isArray(v) ? v.map(ordne) : v && typeof v === 'object' ? Object.fromEntries(Object.keys(v).sort().filter(k => v[k] !== undefined).map(k => [k, ordne(v[k])])) : v;
@@ -24,7 +25,8 @@
       if (hier && f !== neu && (!b || f !== b.f)) { const id = neueId(); schreiben(id, { ...hier, title: hier.title + ' (andere Fassung)' }); }
       if (!hier && b && b.f !== null && b.f === neu) return;             // hier gelöscht, dort inhaltlich gleich: Löschen folgt unten
       if (f !== neu) schreiben(e.key, e.value);
-      const da = lesen()[e.key]; st.karten[e.key] = { rev: e.rev, f: da ? form(da) : neu };
+      const da = lesen()[e.key];
+      if (da) st.karten[e.key] = { rev: e.rev, f: form(da) }; else delete st.karten[e.key];   // von der App nicht angenommen: nicht merken, sonst gälte sie unten als hier gelöscht
     }
     async function lauf() {
       // Hat der Browser den Speicher der App geleert, darf das nicht als Löschen gelten: alles neu holen
