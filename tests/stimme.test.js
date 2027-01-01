@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import crypto from 'node:crypto';
 import { laute, lesbar } from '../bausteine/stimme/aussprache.mjs';
+import { WEGE, merkeWeg, messeWeg } from '../bausteine/stimme/stimme-messen.mjs';
 import { STIMMEN, createStimme, stuecke, wav, zahlen } from '../bausteine/stimme/stimme.mjs';
 test('Abkürzungen, Jahreszahlen und Fremdwörter klingen richtig', () => {
   assert.equal(lesbar('Das ist z. B. ein **Code** [1, 2].'), 'Das ist zum Beispiel ein Code .'); assert.equal(lesbar('Um 1800, dann 1982 und die 1970er'), 'Um 18 hundert, dann 19 hundert 82 und die 19 hundert 70er');
@@ -48,3 +49,31 @@ test('Eine langsame Stimme sperrt nur sich selbst; eine kaputte hält die andere
   finally { await s.ende(); fs.rmSync(dir, { recursive: true }); }
 });
 test('Laute für die weiteren Stimmen: Anfang, Pausen dazwischen, Ende; Unbekanntes fällt weg', () => { assert.deepEqual(zahlen('ab#', { '^': [1], _: [0], $: [2], a: [5], b: [6] }), [1, 0, 5, 0, 6, 0, 2]); });
+test('Vorab gesprochene Texte schaltet das Tempo nie ab, auch nicht während einer Pause der Stimme', async () => {
+  const x = bau({ dauer: 1500 }); try {
+    await x.s.holen(); for (let i = 0; i < 5; i++) assert.ok(await x.s.sprich('Satz.', 1, 'martin', { vorab: true })); assert.equal(x.s.bereit(), true); assert.equal(x.s.liste()[0].faktor, 1.5, 'gemessen wird trotzdem');
+    for (let i = 0; i < 3; i++) await x.s.sprich('Live.'); assert.equal(await x.s.sprich('Live.'), null); const geladen = x.geladen;
+    assert.ok(await x.s.sprich('Satz.', 1, 'martin', { vorab: true })); assert.ok(await x.s.sprich('Satz.', 1, 'martin', { vorab: true })); assert.equal(x.geladen - geladen, 1, 'nicht für jeden Satz neu laden'); assert.equal(await x.s.sprich('Live.'), null, 'die Pause läuft weiter');
+  } finally { await x.s.ende(); fs.rmSync(x.dir, { recursive: true }); }
+});
+test('Nach einer langsamen Phase wird die Stimme ohne Neustart wieder versucht', async () => {
+  let dauer = 1500, t = 0; const x = bau({ mehr: { pauseMs: 60e3, uhr: () => t, laden: async () => ({ ton: async () => { t += dauer; return new Float32Array(24000); }, ende: async () => {} }) } }); try {
+    await x.s.holen(); for (let i = 0; i < 3; i++) await x.s.sprich('Live.'); assert.match(x.s.stand().grund, /zu langsam/); t += 59e3; assert.equal(await x.s.sprich('Live.'), null);
+    t += 2e3; dauer = 200; assert.deepEqual(x.s.stand(), { bereit: true, laedt: false, grund: '' }); for (let i = 0; i < 5; i++) assert.ok(await x.s.sprich('Live.')); assert.equal(x.s.liste()[0].faktor, 0.2);
+  } finally { await x.s.ende(); fs.rmSync(x.dir, { recursive: true }); }
+});
+test('Startet das Modell nicht, folgt später ein neuer Versuch', async () => {
+  let kaputt = true, t = 0; const x = bau({ mehr: { pauseMs: 60e3, uhr: () => t, laden: async () => { if (kaputt) throw new Error('kein Speicher'); return { ton: async () => new Float32Array(24000), ende: async () => {} }; } } }); try {
+    await x.s.holen(); assert.equal(await x.s.sprich('Eins.'), null); assert.match(x.s.stand().grund, /nicht starten/); assert.equal(await x.s.sprich('Eins.', 1, 'martin', { vorab: true }), null); kaputt = false; t += 61e3; assert.ok(await x.s.sprich('Zwei.'));
+    await x.s.ende(); kaputt = true; x.s.warm(); await x.s.sprich('Drei.'); assert.match(x.s.stand().grund, /nicht starten/); kaputt = false; t += 61e3; assert.ok(await x.s.sprich('Vier.'));
+  } finally { await x.s.ende(); fs.rmSync(x.dir, { recursive: true }); }
+});
+test('Die Messung vergleicht die Rechenwege, merkt sich den schnellsten, und die Stimme lädt danach damit', async () => {
+  const x = bau(); let t = 0; try {
+    await x.s.holen(); const lade = async (datei, s, o) => ({ ton: async () => { t += o.threads === 4 ? 500 : 1600; return new Float32Array(24000); }, ende: async () => {} });
+    const l = []; for (const w of WEGE.filter(w => w.merken)) l.push(await messeWeg({ dir: x.dir, weg: w, laden: lade, sprecher: async a => a, uhr: () => t }));
+    assert.deepEqual(l.map(r => [r.id, r.faktor]), [['alle', 1.6], ['vier', 0.5], ['zwei', 1.6]]); assert.equal(merkeWeg(x.dir, [...l, { id: 'coreml', faktor: 0.1 }, { id: 'zwei', fehler: 'x' }]).id, 'vier', 'Core ML wird nur gemessen, Fehler zählen nicht');
+    const wie = []; const s = createStimme({ dir: x.dir, laden: async (d, v, o) => { wie.push([v.id, o]); return { ton: async () => new Float32Array(24000), ende: async () => {} }; }, sprecher: async a => a }); await s.sprich('Hallo.'); await s.ende(); assert.deepEqual(wie, [['martin', { threads: 4 }]]);
+    assert.equal(merkeWeg(x.dir, [{ id: 'alle', fehler: 'x' }]), null); assert.ok(fs.existsSync(path.join(x.dir, 'rechnen.json')), 'ohne Ergebnis bleibt der alte Stand');
+  } finally { await x.s.ende(); fs.rmSync(x.dir, { recursive: true }); }
+});

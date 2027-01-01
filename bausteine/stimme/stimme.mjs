@@ -21,14 +21,15 @@ export function wav(teile, rate = RATE) {
   b.write('RIFF', 0); b.writeUInt32LE(36 + n * 2, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22); b.writeUInt32LE(rate, 24); b.writeUInt32LE(rate * 2, 28); b.writeUInt16LE(2, 32); b.writeUInt16LE(16, 34); b.write('data', 36); b.writeUInt32LE(n * 2, 40);
   for (const t of teile) for (const x of t) { b.writeInt16LE(Math.round(Math.max(-1, Math.min(1, x)) * 32767), o); o += 2; } return b;
 }
-async function espeak(teile) {
+export async function espeak(teile) {
   const { default: ESpeakNg } = await import('espeak-ng'), still = () => {};
   const e = await ESpeakNg({ arguments: ['--phonout', 'aus', '-q', '-b', '1', '--ipa', '-v', 'de', '-f', 'ein'], print: still, printErr: still, preRun: [m => m.FS.writeFile('ein', teile.join('\n\n'))] });
   return e.FS.readFile('aus', { encoding: 'utf8' }).split('\n').map(x => x.trim()).filter(Boolean);
 }
-async function kokoro(datei) {
+/** threads: so viele Kerne rechnen mit, fehlt es, entscheidet onnxruntime. wege: andere Rechenwerke, etwa ['coreml', 'cpu'] */
+async function kokoro(datei, { threads, wege } = {}) {
   const ort = await import('onnxruntime-node').then(m => m.default || m), roh = fs.readFileSync(new URL('./martin.bin', import.meta.url)), stil = new Float32Array(roh.buffer.slice(roh.byteOffset, roh.byteOffset + 1024));
-  const zeichen = JSON.parse(fs.readFileSync(new URL('./laute.json', import.meta.url))), s = await ort.InferenceSession.create(datei);
+  const zeichen = JSON.parse(fs.readFileSync(new URL('./laute.json', import.meta.url))), s = await ort.InferenceSession.create(datei, { ...(threads && { intraOpNumThreads: threads }), ...(wege && { executionProviders: wege }) });
   return {
     async ton(l, tempo) { const ids = [0, ...[...l].map(c => zeichen[c]).filter(x => x !== undefined).slice(0, 508), 0]; const r = await s.run({ tokens: new ort.Tensor('int64', BigInt64Array.from(ids.map(BigInt)), [1, ids.length]), style: new ort.Tensor('float32', stil, [1, 256]), speed: new ort.Tensor('float32', Float32Array.of(tempo), [1]) }); return r.waveform.data; },
     ende: () => s.release()
@@ -44,20 +45,25 @@ async function piper(datei) {
     ende: () => s.release()
   };
 }
-const modellLaden = (datei, s) => s.archiv ? piper(datei) : kokoro(datei);
+export const modellLaden = (datei, s, o) => s.archiv ? piper(datei) : kokoro(datei, o);
+/** Schnellster Rechenweg für Martin auf diesem Rechner, gemessen mit stimme-messen.mjs. Leer = noch nicht gemessen */
+export const RECHNEN = 'rechnen.json';
+const rechenweg = dir => { try { const { threads } = JSON.parse(fs.readFileSync(path.join(dir, RECHNEN))); return Number.isInteger(threads) && threads > 0 && threads <= 64 ? { threads } : {}; } catch { return {}; } };
 const tar = (archiv, ordner, namen) => new Promise((ok, no) => execFile('tar', ['-xjf', archiv, '-C', ordner, ...namen], { timeout: 120e3 }, e => e ? no(new Error('Stimme: Auspacken ging nicht.')) : ok()));
-/** dir: Ordner für alle Modelle, je Stimme ein Unterordner. laden, sprecher, fetch, entpacken und uhr sind für Tests austauschbar */
-export function createStimme({ dir, summe, idleMs = 3 * 60e3, zuLangsam = 1, fetch = globalThis.fetch, laden = modellLaden, sprecher = espeak, entpacken = tar, uhr = Date.now, log = () => {} }) {
-  const messung = path.join(dir, 'stimmen.json'), z = Object.fromEntries(STIMMEN.map(s => [s.id, { grund: '', tempi: [], holt: null, faktor: null }]));
+/** dir: Ordner für alle Modelle, je Stimme ein Unterordner. pauseMs: so lange ruht eine zu langsame oder kaputte Stimme, dann wird sie wieder versucht. laden, sprecher, fetch, entpacken und uhr sind für Tests austauschbar */
+export function createStimme({ dir, summe, idleMs = 3 * 60e3, zuLangsam = 1, pauseMs = 10 * 60e3, fetch = globalThis.fetch, laden = modellLaden, sprecher = espeak, entpacken = tar, uhr = Date.now, log = () => {} }) {
+  const messung = path.join(dir, 'stimmen.json'), z = Object.fromEntries(STIMMEN.map(s => [s.id, { sperre: null, tempi: [], live: [], holt: null, faktor: null }]));
   try { const m = JSON.parse(fs.readFileSync(messung)); for (const id in z) if (Number.isFinite(m[id])) z[id].faktor = m[id]; } catch {}
   let modell = null, wer = '', timer = null, kette = Promise.resolve(), zuletzt = -Infinity;
   const von = id => STIMMEN.find(s => s.id === id) || STIMMEN[0], ordner = s => path.join(dir, s.id), datei = s => path.join(ordner(s), s.archiv ? 'stimme.onnx' : 'kokoro-martin.onnx');
   const da = s => fs.existsSync(datei(s)), frei = async () => { const m = modell; modell = null; wer = ''; try { await (await m)?.ende(); } catch {} };
   const ruhe = () => { clearTimeout(timer); timer = setTimeout(() => { kette = kette.then(frei); }, idleMs); timer.unref?.(); };
-  const hole = async s => { if (wer !== s.id) await frei(); wer = s.id; return modell ||= laden(datei(s), s); };
+  const hole = async s => { if (wer !== s.id) await frei(); wer = s.id; return modell ||= laden(datei(s), s, s.archiv ? {} : rechenweg(dir)); };
+  const sperre = x => { if (x.sperre && uhr() >= x.sperre.bis) { x.sperre = null; x.live = []; } return x.sperre; };
+  const sperren = (x, grund, tempo = false) => { x.sperre = { grund, tempo, bis: uhr() + pauseMs }; }, KAPUTT = 'Die Stimme ließ sich nicht starten.';
   const merke = (s, faktor) => { faktor = Math.round(faktor * 100) / 100; if (z[s.id].faktor === faktor) return; z[s.id].faktor = faktor; try { fs.writeFileSync(messung, JSON.stringify(Object.fromEntries(Object.entries(z).filter(([, x]) => x.faktor !== null).map(([id, x]) => [id, x.faktor])))); } catch (e) { log('stimme', e); } };
-  const bereit = id => { const s = von(id); return !z[s.id].grund && da(s); };
-  const stand = id => { const s = von(id), x = z[s.id]; return { bereit: bereit(s.id), laedt: !!x.holt, grund: x.grund }; };
+  const bereit = id => { const s = von(id); return !sperre(z[s.id]) && da(s); };
+  const stand = id => { const s = von(id), x = z[s.id]; return { bereit: bereit(s.id), laedt: !!x.holt, grund: sperre(x)?.grund || '' }; };
   /** Modell einmal laden. Erst nach bestandener Prüfsumme gilt es als vorhanden. */
   const holen = id => { const s = von(id), x = z[s.id]; return da(s) ? Promise.resolve() : x.holt ||= (async () => {
     const ziel = datei(s), neu = ziel + '.neu', innen = `vits-piper-de_DE-${s.archiv}`, namen = ['.onnx.json', '.onnx'].map(e => `${innen}/de_DE-${s.archiv}${e}`); fs.mkdirSync(ordner(s), { recursive: true });
@@ -66,18 +72,18 @@ export function createStimme({ dir, summe, idleMs = 3 * 60e3, zuLangsam = 1, fet
       if (!s.archiv) fs.renameSync(neu, ziel); else { fs.mkdirSync(path.join(ordner(s), innen), { recursive: true }); await entpacken(neu, ordner(s), namen); fs.renameSync(path.join(ordner(s), namen[0]), ziel + '.json'); fs.renameSync(path.join(ordner(s), namen[1]), ziel); }
     } finally { fs.rmSync(neu, { force: true }); fs.rmSync(path.join(ordner(s), innen), { recursive: true, force: true }); x.holt = null; }
   })(); };
-  /** WAV-Datei, oder null: dann soll die App ihre andere Stimme nehmen */
-  function sprich(text, tempo = 1, id = 'martin') {
+  /** WAV-Datei, oder null: dann soll die App ihre andere Stimme nehmen, der Grund steht in stand(). vorab: Niemand wartet auf genau diesen Satz (Podcast, Hörprobe), das Tempo schaltet die Stimme dann nicht ab */
+  function sprich(text, tempo = 1, id = 'martin', { vorab = false } = {}) {
     const s = von(id), x = z[s.id], job = kette.then(async () => {
-      if (x.grund || !da(s)) return null; clearTimeout(timer);
+      const zu = sperre(x); if (zu && !(vorab && zu.tempo) || !da(s)) return null; clearTimeout(timer); let weg = false;
       try {
         const kalt = wer !== s.id || !modell, m = await hole(s), rate = m.rate || RATE, teile = []; let rechnen = 0;
         for (const st of stuecke(text)) { let l; try { l = await laute(st, sprecher); } catch (e) { log('stimme', e); ruhe(); return null; } if (!l) continue; const t = uhr(); teile.push(await m.ton(l, Math.min(1.3, Math.max(0.7, tempo)))); rechnen += uhr() - t; }
         if (!teile.length) return wav([new Float32Array(rate / 10)], rate);
-        const sek = teile.reduce((a, t) => a + t.length, 0) / rate; if (!kalt || laden !== modellLaden) { x.tempi = [...x.tempi, rechnen / 1000 / sek].slice(-3); merke(s, x.tempi.reduce((a, b) => a + b, 0) / x.tempi.length); } // der erste Satz nach dem Laden zählt nicht
-        if (x.tempi.length === 3 && x.tempi.every(y => y > zuLangsam)) { x.grund = 'Der Rechner ist für diese Stimme zu langsam.'; log('stimme', new Error(x.grund)); }
+        const sek = teile.reduce((a, t) => a + t.length, 0) / rate; if (!kalt || laden !== modellLaden) { const f = rechnen / 1000 / sek; x.tempi = [...x.tempi, f].slice(-3); if (!vorab) x.live = [...x.live, f].slice(-3); merke(s, x.tempi.reduce((a, b) => a + b, 0) / x.tempi.length); } // der erste Satz nach dem Laden zählt nicht
+        if (!vorab && x.live.length === 3 && x.live.every(y => y > zuLangsam)) { sperren(x, 'Der Rechner ist für diese Stimme gerade zu langsam.', true); weg = true; log('stimme', new Error(x.sperre.grund)); }
         return wav(teile, rate);
-      } catch (e) { x.grund = 'Die Stimme ließ sich nicht starten.'; log('stimme', e); return null; } finally { zuletzt = Date.now(); x.grund ? await frei() : ruhe(); }
+      } catch (e) { sperren(x, KAPUTT); weg = true; log('stimme', e); return null; } finally { zuletzt = Date.now(); weg ? await frei() : ruhe(); }
     });
     kette = job.catch(() => {}); return job;
   }
@@ -91,7 +97,7 @@ export function createStimme({ dir, summe, idleMs = 3 * 60e3, zuLangsam = 1, fet
       const gesprochen = zuletzt; for (const s of STIMMEN) if (bereit(s.id) && z[s.id].faktor === null) { if (Date.now() - gesprochen < 120e3) return; await sprich('Hallo.', 1, s.id); await sprich(PROBE, 1, s.id); }
     },
     /** Modell schon beim Start eines Gesprächs laden, damit der erste Satz schnell kommt */
-    warm(id) { const s = von(id), x = z[s.id]; if (!bereit(s.id)) return; kette = kette.then(async () => { try { await hole(s); ruhe(); } catch (e) { x.grund = 'Die Stimme ließ sich nicht starten.'; modell = null; log('stimme', e); } }); },
+    warm(id) { const s = von(id), x = z[s.id]; if (!bereit(s.id)) return; kette = kette.then(async () => { try { await hole(s); ruhe(); } catch (e) { sperren(x, KAPUTT); modell = null; log('stimme', e); } }); },
     ende() { clearTimeout(timer); return kette.then(frei); }
   };
 }
