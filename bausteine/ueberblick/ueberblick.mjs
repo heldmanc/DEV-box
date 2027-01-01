@@ -10,10 +10,10 @@ function vorliebe(f, urteile, thema) {
   const teil = l => l.length ? l.reduce((a, u) => a + (u.gut ? 1 : -1), 0) / (l.length + 5) : 0, hoch = v => v == null ? null : v >= 4 ? 'hoch' : v <= 2 ? 'tief' : 'mittel';
   return Math.max(-1, Math.min(1, (teil(urteile.filter(u => !!u.neu === !f.bekannt)) + teil(urteile.filter(u => hoch(u.verbreitung) === hoch(f.verbreitung)))) / 2 + teil(urteile.filter(u => u.id === f.id && u.thema === thema))));
 }
-/** funde: [{ id, passung 0–5, verbreitung 0–5 oder null, bekannt }] · filter: alle | neu | bekannt · gewicht: Anteil der Verbreitung · urteile: [{ id, thema, gut, neu, verbreitung }] · regler: -3 (mehr Klassiker) bis 3 (mehr Neues) */
+/** funde: [{ id, passung 0–5, verbreitung 0–5 oder null, bekannt }] · filter: alle | neu | bekannt · gewicht: Anteil der Verbreitung, der Regler senkt ihn nur · urteile: [{ id, thema, gut, neu, verbreitung }] · regler: -3 (mehr Klassiker) bis 3 (mehr Neues) */
 export function ueberblick(funde, { stufe = 1, filter = 'alle', gewicht = 0.25, mindestens = 2, urteile = [], thema, regler = 0 } = {}) {
   if (!Number.isInteger(stufe) || stufe < 1) throw new Error('Unbekannte Stufe.');
-  const r = Math.max(-3, Math.min(3, regler)), g = Math.max(0.05, gewicht - r * 0.06), e = einfluss(urteile);
+  const r = Math.max(-3, Math.min(3, regler)), g = Math.max(0.05, gewicht - Math.max(0, r) * 0.06), e = einfluss(urteile);
   const wert = f => f.passung * (1 - g) + (f.verbreitung ?? 3) * g + (f.bekannt ? 0 : r * 0.2) + (e ? e * 5 * vorliebe(f, urteile, thema) : 0);
   const l = funde.filter(f => filter === 'alle' || !!f.bekannt === (filter === 'bekannt')).map(f => ({ ...f, warum: 'passt zur Frage' })).map(f => [wert(f), f]).sort((a, b) => b[0] - a[0]).map(x => x[1]);
   // Zwei feste Plätze gegen die Blase: etwas Neues und etwas wenig Zitiertes, beides nur, wenn es zur Frage passt

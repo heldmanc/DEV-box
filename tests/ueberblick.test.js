@@ -34,3 +34,8 @@ test('„Passt nicht“ gilt für diesen Treffer nur in diesem Thema', () => {
 test('Auch wer nur Bekanntes mag, sieht weiter etwas Neues', () => { const v = Array(300).fill(u('b', true, false, 5)).concat(Array(300).fill(u('n', false, true, 2))); assert.ok(ueberblick([...viele, f('neu', 3, 3, false)], { urteile: v }).eintraege.some(e => !e.bekannt)); });
 test('Regler verschieben in ihre Richtung und haben Grenzen', () => { const l = [f('klassiker', 4, 5, true), f('neu', 4, 3, false)]; assert.equal(ids(ueberblick(l))[0], 'klassiker'); assert.equal(ids(ueberblick(l, { regler: 2 }))[0], 'neu'); assert.deepEqual(ids(ueberblick(l, { regler: 99 })), ids(ueberblick(l, { regler: 3 }))); });
 test('Wann der Agent nach der Auswahl fragt: anfangs immer, später seltener, nie nach eigenem Urteil', () => { assert.deepEqual([0, 4, 5, 6, 8].map(n => sollFragen(n, false)), [true, true, true, false, true]); assert.equal(sollFragen(0, true), false); });
+test('Die Verbreitung zählt nie mehr als ein Viertel, auch nicht mit dem Regler auf „mehr Bekanntes“', () => {
+  // Bei genau einem Viertel wiegen 4 Stufen Verbreitung so viel wie 1,33 Passung. Alle sind schon bekannt, damit nur dieser Anteil wirkt
+  const l = [f('beliebt', 3.6, 5, true), f('passend', 5, 1, true)]; for (const regler of [-3, -2, -1, 0, 1, 2, 3]) assert.deepEqual(ids(ueberblick(l, { regler })), ['passend', 'beliebt'], `Regler ${regler}`);
+  assert.deepEqual(ids(ueberblick([f('beliebt', 3.7, 5, true), f('passend', 5, 1, true)], { regler: -3 })), ['beliebt', 'passend'], 'ein Viertel bleibt es');
+});
