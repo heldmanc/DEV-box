@@ -11,7 +11,7 @@ const run = (dir, ...a) => execFileSync('node', ['scripts/bootstrap.mjs', dir, .
 test('legt Standards, Tests, CI und Skills an', async () => {
   const dir = await mkdtemp(join(tmpdir(), 'devbox-'));
   run(dir, '--repo', 'heldmanc/Test-App', '--name', 'Test App');
-  for (const f of ['CLAUDE.md', 'README.md', 'package.json', 'playwright.config.js', '.githooks/pre-push', '.github/workflows/ci.yml', '.github/pull_request_template.md', 'src/diagnostics.js', 'tests/unit/diagnostics.test.js', 'tests/e2e/fixtures.js', 'tests/serve.mjs', '.claude/skills/app-dev-standards/SKILL.md', '.claude/skills/test-driven-development/SKILL.md', '.claude/skills/webapp-testing/SKILL.md'])
+  for (const f of ['CLAUDE.md', 'README.md', 'package.json', 'playwright.config.js', '.githooks/pre-push', '.github/workflows/ci.yml', '.github/pull_request_template.md', 'src/diagnostics.js', 'tests/unit/diagnostics.test.js', 'tests/e2e/fixtures.js', 'tests/serve.mjs', '.claude/skills/app-dev-standards/SKILL.md', '.claude/skills/app-dev-standards/CHATS.md', '.claude/skills/test-driven-development/SKILL.md', '.claude/skills/webapp-testing/SKILL.md'])
     await stat(join(dir, f));
   const claude = await readFile(join(dir, 'CLAUDE.md'), 'utf8');
   assert.match(claude, /# Test App — engineering rules/);
@@ -32,4 +32,12 @@ test('überschreibt bestehende Dateien nicht', async () => {
 
 test('verlangt ein gültiges Repo', () => {
   assert.throws(() => run('/tmp/x', '--repo', 'kaputt'));
+});
+
+test('der Leitfaden für Chats ist verlinkt und nennt, was Chats allein entscheiden und was nicht', async () => {
+  const lies = f => readFile(new URL('../' + f, import.meta.url), 'utf8');
+  for (const f of ['CLAUDE.md', 'README.md', 'skills/app-dev-standards/SKILL.md', 'template/CLAUDE.md']) assert.match(await lies(f), /CHATS\.md/, f);
+  const t = await lies('skills/app-dev-standards/CHATS.md');
+  for (const a of ['Ablauf', 'Das entscheidet der Chat allein', 'Das entscheidet Constantin', 'Wann ein Chat fertig ist']) assert.ok(t.includes('. ' + a + '\n'), a);
+  for (const w of ['Geld', 'Datenschutz', 'Recht', 'Zugänge', 'endgültiges Löschen', 'abgeschwächt']) assert.ok(t.includes(w), w);
 });

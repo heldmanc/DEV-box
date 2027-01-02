@@ -4,7 +4,7 @@ Erstellt aus **heldmanc/DEV-box** (zentrale Standards für alle Apps). Bei Frage
 oder Skills gilt immer der aktuelle Stand dort: https://github.com/heldmanc/DEV-box
 
 ## Erste Schritte in jeder Sitzung
-1. `git pull`, diese Datei lesen.
+1. `git pull`, diese Datei und `.claude/skills/app-dev-standards/CHATS.md` lesen: erst Konzept, dann selbstständig bis nach `main`, und was Constantin entscheidet.
 2. **Offene Diagnose-Berichte zuerst:** `curl -s "https://api.github.com/repos/{{REPO}}/issues?state=open&per_page=20"` — Titel mit `Diagnose` kommen aus dem Bericht-Knopf der App. Jeden als fehlschlagenden Test nachstellen, beheben, Commit mit `Fixes #<n>`.
 3. Letzten CI-Lauf prüfen: `curl -s "https://api.github.com/repos/{{REPO}}/actions/runs?per_page=1"`.
 
