@@ -38,6 +38,7 @@ test('der Leitfaden für Chats ist verlinkt und nennt, was Chats allein entschei
   const lies = f => readFile(new URL('../' + f, import.meta.url), 'utf8');
   for (const f of ['CLAUDE.md', 'README.md', 'skills/app-dev-standards/SKILL.md', 'template/CLAUDE.md']) assert.match(await lies(f), /CHATS\.md/, f);
   const t = await lies('skills/app-dev-standards/CHATS.md');
+  assert.match(t, /in jedem Claude-Konto, auch in neuen Chats/);
   for (const a of ['Ablauf', 'Das entscheidet der Chat allein', 'Das entscheidet Constantin', 'Wann ein Chat fertig ist']) assert.ok(t.includes('. ' + a + '\n'), a);
   for (const w of ['Geld', 'Datenschutz', 'Recht', 'Zugänge', 'endgültiges Löschen', 'abgeschwächt']) assert.ok(t.includes(w), w);
 });
