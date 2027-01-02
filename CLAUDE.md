@@ -12,6 +12,7 @@ Jedes neue Projekt holt sich zuerst hier die Werkzeuge, Regeln und Skills. Beste
 | Pfad | Zweck |
 |---|---|
 | `skills/app-dev-standards/` | Unsere Regeln: Ablauf, Definition of Done, Diagnose-Standard (hat Vorrang) |
+| `skills/app-dev-standards/CHATS.md` | Leitfaden für Chats: Ablauf vom Konzept bis `main`, was sie allein entscheiden und was Constantin entscheidet |
 | `skills/external/` | Übernommene Entwickler-Skills mit Lizenz (`SOURCES.md`) |
 | `template/` | Dateien für neue Apps: CLAUDE.md, Tests, CI, Hook, PR-Vorlage, `src/diagnostics.js` |
 | `scripts/bootstrap.mjs` | Kopiert die Vorlage + Skills in ein App-Repo, ersetzt Platzhalter, überschreibt nichts |

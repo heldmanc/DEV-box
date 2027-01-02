@@ -11,6 +11,7 @@ node DEV-box/scripts/bootstrap.mjs ./meine-app --repo heldmanc/meine-app --name 
 
 Damit bekommt die App:
 - **Regeln & Definition of Done** (`CLAUDE.md`) — Test zuerst, alles grün vor dem Push, Datenschutz, Handy zuerst
+- **Leitfaden für Chats** (`skills/app-dev-standards/CHATS.md`): erst Konzept, dann selbstständig bis nach `main`
 - **Tests**: Unit-Tests und End-to-End-Tests auf Android, Desktop und iPhone (WebKit, in CI)
 - **Automatische Prüfung** bei jedem Push (GitHub Actions) und eine Push-Sperre bei roten Tests
 - **Bausteine** (`bausteine/`): Benachrichtigungen, Feedback per Sprache, Verbindung zum Heimserver
