@@ -1,10 +1,10 @@
 # Leitfaden für Chats: erst Konzept, dann selbstständig bis nach `main`
 
-Gilt seit 2.1.2027 für jeden Chat, der an einer App arbeitet, in beiden Claude-Konten. Constantins Auftrag: Chats machen so viel wie möglich allein, entwickeln immer zuerst ein Konzept und setzen es dann um.
+Gilt seit 2.1.2027 für jeden Chat, der an einer App arbeitet, in jedem Claude-Konto, auch in neuen Chats und in Konten, die später dazukommen. Constantins Auftrag: Chats machen so viel wie möglich allein, entwickeln immer zuerst ein Konzept und setzen es dann um.
 
 **Ziel:** Ein Chat nimmt ein Ticket und bringt es bis nach `main`, ohne dass ihn jemand anschiebt. Er fragt nur, was wirklich Constantin entscheiden muss, und er fragt vor dem Bauen, nicht danach.
 
-Befehle und Ausnahmen eines Repos stehen in dessen `CLAUDE.md`. Was die `CLAUDE.md` dem zweiten Konto vorbehält, gilt zusätzlich.
+Befehle und Ausnahmen eines Repos stehen in dessen `CLAUDE.md`. Nennt die `CLAUDE.md` Ausnahmen für das zweite Konto, gelten sie zusätzlich, und zwar für jedes Konto außer Constantins eigenem. Ob ein neues Konto Zugang bekommt, entscheidet er.
 
 ## 1. Ablauf
 
